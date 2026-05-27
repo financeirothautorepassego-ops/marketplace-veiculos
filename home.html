@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Início — Marketplace de Veículos</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    .saudacao-bar {
+      background: var(--white);
+      border-bottom: 1px solid var(--gray-2);
+      padding: 18px 0;
+    }
+    .saudacao-bar .container {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .saudacao-stats { display: flex; gap: 12px; }
+    .saudacao-stat {
+      background: var(--gray-1);
+      border: 1px solid var(--gray-2);
+      border-radius: var(--radius-md);
+      padding: 10px 18px;
+      text-align: center;
+      cursor: pointer;
+      transition: var(--transition);
+      text-decoration: none;
+    }
+    .saudacao-stat:hover { border-color: var(--gold); }
+    .saudacao-stat-num { color: var(--gold); font-size: 16px; font-weight: 800; }
+    .saudacao-stat-label { color: var(--gray-5); font-size: 9px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; margin-top: 2px; }
+
+    /* Banner carrossel */
+    .banner-wrap { position: relative; border-radius: var(--radius-xl); overflow: hidden; margin-bottom: 24px; }
+    .banner-slide {
+      display: none;
+      min-height: 160px;
+      padding: 28px 36px;
+      align-items: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .banner-slide.ativo { display: flex; }
+    .banner-dots {
+      position: absolute; bottom: 14px; left: 50%;
+      transform: translateX(-50%);
+      display: flex; gap: 6px;
+    }
+    .banner-dot {
+      height: 6px; border-radius: 3px;
+      background: rgba(255,255,255,0.3);
+      transition: var(--transition); cursor: pointer;
+    }
+    .banner-dot.ativo { background: var(--gold); width: 20px; }
+    .banner-dot:not(.ativo) { width: 6px; }
+    .banner-arrow {
+      position: absolute; top: 50%; transform: translateY(-50%);
+      background: rgba(255,255,255,0.1); border: none; color: var(--white);
+      width: 32px; height: 32px; border-radius: 50%; cursor: pointer;
+      font-size: 12px; font-weight: 700; transition: var(--transition);
+    }
+    .banner-arrow:hover { background: rgba(255,255,255,0.2); }
+    .banner-arrow.prev { left: 14px; }
+    .banner-arrow.next { right: 14px; }
+
+    /* Grid principal */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1fr 300px;
+      gap: 24px;
+    }
+
+    /* Vendedores */
+    .vendedor-item {
+      display: flex; align-items: center; gap: 12px;
+      padding: 12px; background: var(--gray-1);
+      border-radius: var(--radius-md); border: 1px solid var(--gray-2);
+      cursor: pointer; transition: var(--transition); text-decoration: none;
+      margin-bottom: 8px;
+    }
+    .vendedor-item:hover { border-color: var(--gold); }
+    .vendedor-avatar {
+      width: 42px; height: 42px; border-radius: var(--radius-md);
+      background: var(--dark); display: flex; align-items: center;
+      justify-content: center; font-weight: 800; color: var(--gold);
+      font-size: 16px; flex-shrink: 0;
+    }
+    .vendedor-nome { font-size: 12px; font-weight: 700; color: var(--dark); }
+    .vendedor-qtd  { font-size: 10px; color: var(--gray-5); font-weight: 400; margin-top: 2px; }
+
+    /* Negociações recentes */
+    .neg-item {
+      display: flex; align-items: center; gap: 12px;
+      padding: 12px 14px; background: var(--gray-1);
+      border-radius: var(--radius-md); border: 1px solid var(--gray-2);
+      margin-bottom: 8px; cursor: pointer; transition: var(--transition);
+      text-decoration: none;
+    }
+    .neg-item:hover { border-color: var(--gold); }
+  </style>
+</head>
+<body>
+
+  <!-- ══ NAVBAR ══ -->
+  <nav class="navbar">
+    <div class="container">
+      <a href="home.html" class="navbar-logo">
+        <div class="navbar-logo-icon">AUTO</div>
+        <span class="navbar-logo-text">LOGO</span>
+      </a>
+      <div class="navbar-menu">
+        <a href="home.html" class="active">Início</a>
+        <a href="veiculos.html">Comprar</a>
+        <a href="negociacoes.html">Negociações</a>
+        <a href="compras.html">Compras Realizadas</a>
+        <a href="#">Parceiros</a>
+      </div>
+      <div class="navbar-actions">
+        <button class="icon-btn">🔍</button>
+        <button class="icon-btn">🔔</button>
+        <button class="icon-btn">♡</button>
+        <div class="navbar-user" onclick="toggleMenu()">
+          <div class="navbar-avatar" id="nav-avatar">T</div>
+          <div>
+            <p class="navbar-user-name" id="nav-nome">Thalis</p>
+            <p class="navbar-user-empresa" id="nav-empresa">TH Auto Repasse</p>
+          </div>
+          <span style="color:#666; font-size:10px;">▼</span>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ══ SAUDAÇÃO ══ -->
+  <div class="saudacao-bar">
+    <div class="container">
+      <div>
+        <p class="uppercase text-gray mb-4">Bem-vindo de volta 👋</p>
+        <h1 style="font-size:22px; font-weight:800; letter-spacing:-0.5px;" id="saudacao-nome">Olá, Thalis!</h1>
+      </div>
+      <div class="saudacao-stats">
+        <a href="#" class="saudacao-stat">
+          <p class="saudacao-stat-num">8</p>
+          <p class="saudacao-stat-label">♡ Favoritos</p>
+        </a>
+        <a href="negociacoes.html" class="saudacao-stat">
+          <p class="saudacao-stat-num">3</p>
+          <p class="saudacao-stat-label">💬 Negociações</p>
+        </a>
+        <a href="compras.html" class="saudacao-stat">
+          <p class="saudacao-stat-num">2</p>
+          <p class="saudacao-stat-label">✅ Compras</p>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ CONTEÚDO ══ -->
+  <div class="container" style="padding-top:28px; padding-bottom:48px;">
+
+    <!-- Banner carrossel -->
+    <div class="banner-wrap">
+      <div class="banner-slide ativo" style="background:linear-gradient(135deg, var(--dark) 0%, #2a2a2a 100%);">
+        <div style="flex:1; position:relative; z-index:1;">
+          <p class="uppercase text-gold mb-8">Destaque</p>
+          <h2 style="color:var(--white); font-size:28px; font-weight:800; margin:0 0 8px; letter-spacing:-0.5px;">Lance Automático</h2>
+          <p style="color:#aaa; font-size:13px; font-weight:300; margin:0 0 20px;">Configure sua oferta e deixe a tecnologia trabalhar por você!</p>
+          <a href="veiculos.html" class="btn btn-primary btn-sm">Acessar veículos →</a>
+        </div>
+        <div style="font-size:80px; opacity:0.1; position:absolute; right:60px;">🚗</div>
+        <button class="banner-arrow prev" onclick="bannerAnterior()">◀</button>
+        <button class="banner-arrow next" onclick="bannerProximo()">▶</button>
+        <div class="banner-dots">
+          <div class="banner-dot ativo" onclick="irBanner(0)"></div>
+          <div class="banner-dot" onclick="irBanner(1)"></div>
+          <div class="banner-dot" onclick="irBanner(2)"></div>
+        </div>
+      </div>
+      <div class="banner-slide" style="background:linear-gradient(135deg, #1a2a1a 0%, #0d1a0d 100%);">
+        <div style="flex:1; position:relative; z-index:1;">
+          <p class="uppercase" style="color:#4CAF50; margin-bottom:8px; font-size:11px; font-weight:700; letter-spacing:2px;">Novidades</p>
+          <h2 style="color:var(--white); font-size:28px; font-weight:800; margin:0 0 8px; letter-spacing:-0.5px;">Novos Veículos</h2>
+          <p style="color:#aaa; font-size:13px; font-weight:300; margin:0 0 20px;">Mais de 50 novos anúncios essa semana. Confira agora!</p>
+          <a href="veiculos.html" class="btn btn-sm" style="background:#4CAF50; color:#fff;">Ver novidades →</a>
+        </div>
+        <div style="font-size:80px; opacity:0.1; position:absolute; right:60px;">🚙</div>
+        <button class="banner-arrow prev" onclick="bannerAnterior()">◀</button>
+        <button class="banner-arrow next" onclick="bannerProximo()">▶</button>
+        <div class="banner-dots">
+          <div class="banner-dot" onclick="irBanner(0)"></div>
+          <div class="banner-dot ativo" onclick="irBanner(1)"></div>
+          <div class="banner-dot" onclick="irBanner(2)"></div>
+        </div>
+      </div>
+      <div class="banner-slide" style="background:linear-gradient(135deg, #2a1a0a 0%, #1a0d00 100%);">
+        <div style="flex:1; position:relative; z-index:1;">
+          <p class="uppercase" style="color:#FF9800; margin-bottom:8px; font-size:11px; font-weight:700; letter-spacing:2px;">Promoção</p>
+          <h2 style="color:var(--white); font-size:28px; font-weight:800; margin:0 0 8px; letter-spacing:-0.5px;">Melhores Preços</h2>
+          <p style="color:#aaa; font-size:13px; font-weight:300; margin:0 0 20px;">Veículos com até 30% abaixo da tabela FIPE. Aproveite!</p>
+          <a href="veiculos.html" class="btn btn-sm" style="background:#FF9800; color:#fff;">Ver ofertas →</a>
+        </div>
+        <div style="font-size:80px; opacity:0.1; position:absolute; right:60px;">💰</div>
+        <button class="banner-arrow prev" onclick="bannerAnterior()">◀</button>
+        <button class="banner-arrow next" onclick="bannerProximo()">▶</button>
+        <div class="banner-dots">
+          <div class="banner-dot" onclick="irBanner(0)"></div>
+          <div class="banner-dot" onclick="irBanner(1)"></div>
+          <div class="banner-dot ativo" onclick="irBanner(2)"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Busca -->
+    <div style="background:var(--white); border-radius:var(--radius-lg); padding:14px 18px; margin-bottom:28px; border:1px solid var(--gray-2); display:flex; gap:10px; align-items:center;">
+      <span style="color:#aaa; font-size:16px;">🔍</span>
+      <input type="text" placeholder="Digite a marca ou modelo..." style="flex:1; border:none; outline:none; font-size:14px; font-family:var(--font); color:var(--dark); background:transparent;" id="busca-home" />
+      <a href="veiculos.html" class="btn btn-primary btn-sm">Ver todos (400)</a>
+    </div>
+
+    <!-- Grid principal -->
+    <div class="main-grid">
+
+      <!-- COLUNA ESQUERDA -->
+      <div>
+        <!-- Veículos em destaque -->
+        <div class="section-header mb-16">
+          <div class="section-title">
+            <h2>Veículos em Destaque</h2>
+            <div class="section-line"></div>
+          </div>
+          <a href="veiculos.html" class="btn btn-outline btn-sm">Ver Todos →</a>
+        </div>
+        <div class="veiculo-grid cols-2 mb-28" id="destaques-home"></div>
+
+        <!-- Negociações recentes -->
+        <div style="background:var(--white); border-radius:var(--radius-lg); padding:20px; border:1px solid var(--gray-2);">
+          <div class="section-header mb-16">
+            <div class="section-title">
+              <h2>Minhas Negociações</h2>
+            </div>
+            <a href="negociacoes.html" class="btn btn-outline btn-sm">Ver Todas →</a>
+          </div>
+          <a href="negociacoes.html" class="neg-item">
+            <span style="font-size:28px;">🚗</span>
+            <div style="flex:1;">
+              <p style="font-size:13px; font-weight:700; color:var(--dark); margin:0;">Renault Logan Zen Flex</p>
+              <p style="font-size:11px; color:var(--gray-5); margin:2px 0 0;">Proposta: R$ 42.000</p>
+            </div>
+            <span class="status status-aguardando">Aguardando</span>
+          </a>
+          <a href="negociacoes.html" class="neg-item">
+            <span style="font-size:28px;">🚗</span>
+            <div style="flex:1;">
+              <p style="font-size:13px; font-weight:700; color:var(--dark); margin:0;">Toyota Hilux SR</p>
+              <p style="font-size:11px; color:var(--gray-5); margin:2px 0 0;">Proposta: R$ 198.000</p>
+            </div>
+            <span class="status status-aceita">Aceita</span>
+          </a>
+          <a href="negociacoes.html" class="neg-item">
+            <span style="font-size:28px;">🚗</span>
+            <div style="flex:1;">
+              <p style="font-size:13px; font-weight:700; color:var(--dark); margin:0;">VW Gol 1.0</p>
+              <p style="font-size:11px; color:var(--gray-5); margin:2px 0 0;">Proposta: R$ 38.500</p>
+            </div>
+            <span class="status status-recusada">Recusada</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- COLUNA DIREITA -->
+      <div>
+        <!-- Vendedores -->
+        <div style="background:var(--white); border-radius:var(--radius-lg); padding:20px; border:1px solid var(--gray-2); margin-bottom:16px;">
+          <h2 class="uppercase mb-16">Vendedores</h2>
+          <a href="#" class="vendedor-item">
+            <div class="vendedor-avatar">L</div>
+            <div>
+              <p class="vendedor-nome">LW Tecnologia</p>
+              <p class="vendedor-qtd">43 veículos</p>
+            </div>
+            <span style="color:var(--gold); margin-left:auto;">→</span>
+          </a>
+          <a href="#" class="vendedor-item">
+            <div class="vendedor-avatar">A</div>
+            <div>
+              <p class="vendedor-nome">Auto Prime SP</p>
+              <p class="vendedor-qtd">28 veículos</p>
+            </div>
+            <span style="color:var(--gold); margin-left:auto;">→</span>
+          </a>
+          <a href="#" class="vendedor-item">
+            <div class="vendedor-avatar">M</div>
+            <div>
+              <p class="vendedor-nome">Mega Motors</p>
+              <p class="vendedor-qtd">61 veículos</p>
+            </div>
+            <span style="color:var(--gold); margin-left:auto;">→</span>
+          </a>
+          <a href="#" class="vendedor-item">
+            <div class="vendedor-avatar">C</div>
+            <div>
+              <p class="vendedor-nome">Car Center</p>
+              <p class="vendedor-qtd">19 veículos</p>
+            </div>
+            <span style="color:var(--gold); margin-left:auto;">→</span>
+          </a>
+        </div>
+
+        <!-- Dica -->
+        <div style="background:var(--dark); border-radius:var(--radius-lg); padding:20px; border:1px solid rgba(201,168,76,0.15);">
+          <p class="uppercase text-gold mb-8">💡 Dica</p>
+          <p style="color:var(--white); font-size:13px; font-weight:700; margin:0 0 6px;">Ative os alertas de veículos</p>
+          <p style="color:#888; font-size:11px; margin:0 0 16px; line-height:1.7; font-weight:300;">Receba notificações quando novos veículos do seu interesse forem adicionados.</p>
+          <button class="btn btn-primary btn-sm btn-full">Configurar Alertas</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ FOOTER ══ -->
+  <footer class="footer">
+    <div class="container">
+      <p class="footer-copy">© 2026 Marketplace de Veículos. Todos os direitos reservados.</p>
+      <nav class="footer-links">
+        <a href="#">Sobre</a>
+        <a href="#">Contato</a>
+        <a href="#">Privacidade</a>
+        <a href="#">Termos</a>
+      </nav>
+    </div>
+  </footer>
+
+  <a href="https://wa.me/5500000000000" target="_blank" class="whatsapp-float">💬</a>
+
+  <script>
+    // Banner carrossel
+    let bannerAtual = 0;
+    const slides = document.querySelectorAll('.banner-slide');
+
+    function irBanner(idx) {
+      slides.forEach(s => s.classList.remove('ativo'));
+      slides[idx].classList.add('ativo');
+      bannerAtual = idx;
+    }
+    function bannerProximo() { irBanner((bannerAtual + 1) % slides.length); }
+    function bannerAnterior() { irBanner((bannerAtual - 1 + slides.length) % slides.length); }
+    setInterval(bannerProximo, 5000);
+
+    // Veículos em destaque
+    const destaques = [
+      { marca:'Toyota', modelo:'Corolla XEi', ano:'2022/2023', km:'38.000 km', preco:'R$ 142.900', desc:'-12%', novo:false },
+      { marca:'Honda', modelo:'Civic Touring', ano:'2023/2023', km:'12.000 km', preco:'R$ 168.500', desc:'-8%', novo:true },
+      { marca:'Volkswagen', modelo:'T-Cross', ano:'2022/2022', km:'55.000 km', preco:'R$ 118.900', desc:'-15%', novo:false },
+      { marca:'Fiat', modelo:'Pulse Impetus', ano:'2023/2024', km:'8.000 km', preco:'R$ 98.700', desc:'-5%', novo:true },
+    ];
+    const grid = document.getElementById('destaques-home');
+    destaques.forEach(car => {
+      grid.innerHTML += `
+        <a href="veiculo.html" class="card-veiculo" style="text-decoration:none;">
+          <div class="card-veiculo-foto">
+            <span>🚗</span>
+            <div class="card-veiculo-badges">
+              <span class="badge badge-gold">${car.desc} FIPE</span>
+              ${car.novo ? '<span class="badge badge-blue">NOVO</span>' : ''}
+            </div>
+            <button class="btn-fav" onclick="event.preventDefault()">♡</button>
+          </div>
+          <div class="card-veiculo-info">
+            <p class="card-veiculo-marca">${car.marca}</p>
+            <p class="card-veiculo-modelo">${car.modelo}</p>
+            <div class="card-veiculo-tags">
+              <span class="tag">${car.ano}</span>
+              <span class="tag">${car.km}</span>
+            </div>
+            <div class="card-veiculo-footer">
+              <span class="card-veiculo-preco">${car.preco}</span>
+              <button class="btn btn-dark btn-sm">Ver</button>
+            </div>
+          </div>
+        </a>`;
+    });
+
+    // Favoritar
+    document.querySelectorAll('.btn-fav').forEach(btn => {
+      btn.addEventListener('click', function(e) {
+        e.preventDefault();
+        this.classList.toggle('active');
+        this.textContent = this.classList.contains('active') ? '❤️' : '♡';
+      });
+    });
+
+    // Busca redireciona pra listagem
+    document.getElementById('busca-home').addEventListener('keypress', function(e) {
+      if (e.key === 'Enter') window.location.href = 'veiculos.html?q=' + this.value;
+    });
+  </script>
+
+</body>
+</html>

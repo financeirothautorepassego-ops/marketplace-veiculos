@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Marketplace de Veículos — As melhores ofertas</title>
+  <meta name="description" content="O jeito mais fácil de comprar e vender veículos com transparência e agilidade." />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ══ NAVBAR ══ -->
+  <nav class="navbar">
+    <div class="container">
+      <a href="index.html" class="navbar-logo">
+        <div class="navbar-logo-icon">AUTO</div>
+        <span class="navbar-logo-text">LOGO</span>
+      </a>
+      <div class="navbar-menu">
+        <a href="index.html" class="active">Início</a>
+        <a href="veiculos.html">Comprar</a>
+        <a href="negociacoes.html">Negociações</a>
+        <a href="compras.html">Compras Realizadas</a>
+        <a href="sobre.html">Parceiros</a>
+      </div>
+      <div class="navbar-actions">
+        <button class="icon-btn" title="Buscar">🔍</button>
+        <button class="icon-btn" title="Notificações">🔔</button>
+        <button class="icon-btn" title="Favoritos">♡</button>
+        <a href="login.html" class="btn btn-primary btn-sm">Entrar</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ══ HERO ══ -->
+  <section class="hero">
+    <div class="container">
+      <div style="display:flex; align-items:center; gap:64px;">
+
+        <!-- Texto esquerda -->
+        <div style="flex:1;">
+          <div class="hero-badge animate-fade-up">
+            <span></span>
+            <p>Marketplace de Veículos</p>
+          </div>
+
+          <h1 class="hero-title animate-fade-up delay-1">
+            As melhores ofertas<br>
+            para comprar e vender<br>
+            <span>seus veículos.</span>
+          </h1>
+
+          <p class="hero-subtitle animate-fade-up delay-2">
+            Transparência e agilidade em cada negociação.<br>
+            Mais de 400 veículos selecionados esperando por você.
+          </p>
+
+          <!-- CTA Box -->
+          <div class="cta-box animate-fade-up delay-3">
+            <p class="cta-label">Cadastre-se e aproveite todas as ofertas</p>
+
+            <div class="toggle-tipo" id="toggleTipo">
+              <button class="active" onclick="setTipo('cpf', this)">CPF</button>
+              <button onclick="setTipo('cnpj', this)">CNPJ</button>
+            </div>
+
+            <div class="cta-input-row">
+              <input type="text" class="form-input" id="docInput" placeholder="Digite seu CPF" />
+              <a href="login.html" class="btn btn-primary">Prosseguir →</a>
+            </div>
+
+            <p class="cta-link mt-8">
+              Já tem conta? <a href="login.html">Fazer login</a>
+            </p>
+          </div>
+        </div>
+
+        <!-- Card visual direita -->
+        <div style="flex:0.8; display:flex; flex-direction:column; gap:12px; align-items:flex-end;">
+          <div style="background:rgba(255,255,255,0.05); border:1px solid rgba(201,168,76,0.17); border-radius:18px; padding:18px; width:260px;" class="animate-fade-up delay-2">
+            <div style="background:#2a2a2a; border-radius:10px; height:130px; display:flex; align-items:center; justify-content:center; margin-bottom:14px; font-size:52px;">🚗</div>
+            <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+              <div>
+                <p style="color:#aaa; font-size:10px; margin:0; font-weight:700; letter-spacing:1.5px; text-transform:uppercase;">Toyota</p>
+                <p style="color:#fff; margin:3px 0 0; font-size:13px; font-weight:700;">Corolla XEi</p>
+                <p style="color:#666; margin:4px 0 0; font-size:11px; font-weight:300;">2022/2023 · 38.000 km</p>
+              </div>
+              <span class="badge badge-gold">-12%</span>
+            </div>
+            <div style="border-top:1px solid rgba(255,255,255,0.06); margin-top:12px; padding-top:12px;">
+              <p style="color:var(--gold); font-weight:800; font-size:17px; margin:0; letter-spacing:-0.5px;">R$ 142.900</p>
+            </div>
+          </div>
+
+          <!-- Stats -->
+          <div style="display:flex; gap:8px;" class="animate-fade-up delay-3">
+            <div style="background:rgba(255,255,255,0.05); border:1px solid rgba(201,168,76,0.1); border-radius:10px; padding:12px 16px; text-align:center;">
+              <p style="color:var(--gold); font-size:18px; font-weight:800; margin:0;">400+</p>
+              <p style="color:#666; font-size:9px; margin:4px 0 0; letter-spacing:1.5px; text-transform:uppercase; font-weight:600;">Veículos</p>
+            </div>
+            <div style="background:rgba(255,255,255,0.05); border:1px solid rgba(201,168,76,0.1); border-radius:10px; padding:12px 16px; text-align:center;">
+              <p style="color:var(--gold); font-size:18px; font-weight:800; margin:0;">100%</p>
+              <p style="color:#666; font-size:9px; margin:4px 0 0; letter-spacing:1.5px; text-transform:uppercase; font-weight:600;">Verificados</p>
+            </div>
+            <div style="background:rgba(255,255,255,0.05); border:1px solid rgba(201,168,76,0.1); border-radius:10px; padding:12px 16px; text-align:center;">
+              <p style="color:var(--gold); font-size:18px; font-weight:800; margin:0;">24h</p>
+              <p style="color:#666; font-size:9px; margin:4px 0 0; letter-spacing:1.5px; text-transform:uppercase; font-weight:600;">Resposta</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ BUSCA RÁPIDA ══ -->
+  <div class="busca-rapida">
+    <div class="container">
+      <span class="busca-rapida-label">Busca rápida:</span>
+      <select class="form-input form-select" style="flex:1; min-width:130px;">
+        <option>Marca</option>
+        <option>Toyota</option><option>Honda</option><option>Chevrolet</option>
+        <option>Ford</option><option>Volkswagen</option><option>Fiat</option>
+        <option>Renault</option><option>Hyundai</option>
+      </select>
+      <select class="form-input form-select" style="flex:1; min-width:130px;">
+        <option>Modelo</option>
+      </select>
+      <select class="form-input form-select" style="flex:1; min-width:130px;">
+        <option>Ano</option>
+        <option>2024</option><option>2023</option><option>2022</option>
+        <option>2021</option><option>2020</option>
+      </select>
+      <select class="form-input form-select" style="flex:1; min-width:130px;">
+        <option>Preço até</option>
+        <option>Até R$ 50.000</option>
+        <option>Até R$ 100.000</option>
+        <option>Até R$ 150.000</option>
+        <option>Acima de R$ 150.000</option>
+      </select>
+      <a href="veiculos.html" class="btn btn-primary" style="white-space:nowrap;">Ver Veículos</a>
+    </div>
+  </div>
+
+  <!-- ══ MARCAS ══ -->
+  <section class="section section-white">
+    <div class="container">
+      <div class="section-header">
+        <div class="section-title">
+          <h2>Buscar por Marca</h2>
+          <div class="section-line"></div>
+        </div>
+      </div>
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <a href="veiculos.html?marca=Toyota" class="marca-btn">
+          <span style="font-size:26px;">🚗</span>
+          <span class="uppercase" style="font-size:10px; color:var(--gray-5);">Toyota</span>
+        </a>
+        <a href="veiculos.html?marca=Honda" class="marca-btn">
+          <span style="font-size:26px;">🚗</span>
+          <span class="uppercase" style="font-size:10px; color:var(--gray-5);">Honda</span>
+        </a>
+        <a href="veiculos.html?marca=Chevrolet" class="marca-btn">
+          <span style="font-size:26px;">🚗</span>
+          <span class="uppercase" style="font-size:10px; color:var(--gray-5);">Chevrolet</span>
+        </a>
+        <a href="veiculos.html?marca=Ford" class="marca-btn">
+          <span style="font-size:26px;">🚗</span>
+          <span class="uppercase" style="font-size:10px; color:var(--gray-5);">Ford</span>
+        </a>
+        <a href="veiculos.html?marca=Volkswagen" class="marca-btn">
+          <span style="font-size:26px;">🚗</span>
+          <span class="uppercase" style="font-size:10px; color:var(--gray-5);">Volkswagen</span>
+        </a>
+        <a href="veiculos.html?marca=Fiat" class="marca-btn">
+          <span style="font-size:26px;">🚗</span>
+          <span class="uppercase" style="font-size:10px; color:var(--gray-5);">Fiat</span>
+        </a>
+        <a href="veiculos.html?marca=Renault" class="marca-btn">
+          <span style="font-size:26px;">🚗</span>
+          <span class="uppercase" style="font-size:10px; color:var(--gray-5);">Renault</span>
+        </a>
+        <a href="veiculos.html?marca=Hyundai" class="marca-btn">
+          <span style="font-size:26px;">🚗</span>
+          <span class="uppercase" style="font-size:10px; color:var(--gray-5);">Hyundai</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ VEÍCULOS EM DESTAQUE ══ -->
+  <section class="section section-gray">
+    <div class="container">
+      <div class="section-header">
+        <div class="section-title">
+          <h2>Veículos em Destaque</h2>
+          <div class="section-line"></div>
+        </div>
+        <a href="veiculos.html" class="btn btn-outline btn-sm">Ver Todos →</a>
+      </div>
+      <div class="veiculo-grid cols-4" id="destaques">
+        <!-- Preenchido pelo JS -->
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ POR QUE NOS ESCOLHER ══ -->
+  <section class="section section-dark">
+    <div class="container">
+      <div class="section-header" style="justify-content:center; margin-bottom:40px;">
+        <div class="section-title section-title-dark">
+          <h2>Por que nos escolher</h2>
+        </div>
+      </div>
+      <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:20px;">
+        <div style="background:rgba(255,255,255,0.04); border:1px solid rgba(201,168,76,0.1); border-radius:14px; padding:28px 20px; text-align:center;">
+          <div style="font-size:30px; margin-bottom:14px;">🔍</div>
+          <p class="uppercase text-gold" style="margin-bottom:10px;">Veículos Verificados</p>
+          <p style="color:#777; font-size:12px; line-height:1.7; font-weight:300;">Todos os veículos passam por verificação antes de serem anunciados.</p>
+        </div>
+        <div style="background:rgba(255,255,255,0.04); border:1px solid rgba(201,168,76,0.1); border-radius:14px; padding:28px 20px; text-align:center;">
+          <div style="font-size:30px; margin-bottom:14px;">💬</div>
+          <p class="uppercase text-gold" style="margin-bottom:10px;">Negociação Direta</p>
+          <p style="color:#777; font-size:12px; line-height:1.7; font-weight:300;">Envie propostas e negocie diretamente com o vendedor pela plataforma.</p>
+        </div>
+        <div style="background:rgba(255,255,255,0.04); border:1px solid rgba(201,168,76,0.1); border-radius:14px; padding:28px 20px; text-align:center;">
+          <div style="font-size:30px; margin-bottom:14px;">⚡</div>
+          <p class="uppercase text-gold" style="margin-bottom:10px;">Resposta em 24h</p>
+          <p style="color:#777; font-size:12px; line-height:1.7; font-weight:300;">Todas as propostas são respondidas em até 24 horas úteis.</p>
+        </div>
+        <div style="background:rgba(255,255,255,0.04); border:1px solid rgba(201,168,76,0.1); border-radius:14px; padding:28px 20px; text-align:center;">
+          <div style="font-size:30px; margin-bottom:14px;">🔒</div>
+          <p class="uppercase text-gold" style="margin-bottom:10px;">Segurança Total</p>
+          <p style="color:#777; font-size:12px; line-height:1.7; font-weight:300;">Seus dados são protegidos e negociações ficam registradas.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ FOOTER ══ -->
+  <footer class="footer">
+    <div class="container">
+      <p class="footer-copy">© 2026 Marketplace de Veículos. Todos os direitos reservados.</p>
+      <nav class="footer-links">
+        <a href="sobre.html">Sobre</a>
+        <a href="contato.html">Contato</a>
+        <a href="#">Privacidade</a>
+        <a href="#">Termos</a>
+      </nav>
+    </div>
+  </footer>
+
+  <!-- ══ WHATSAPP FIXO ══ -->
+  <a href="https://wa.me/5500000000000" target="_blank" class="whatsapp-float" title="Falar no WhatsApp">💬</a>
+
+  <!-- ══ SCRIPTS ══ -->
+  <script>
+    // Toggle CPF/CNPJ
+    function setTipo(tipo, btn) {
+      document.querySelectorAll('#toggleTipo button').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('docInput').placeholder = tipo === 'cpf' ? 'Digite seu CPF' : 'Digite seu CNPJ';
+    }
+
+    // Veículos em destaque (dados de exemplo — depois virão do Supabase)
+    const veiculosDestaque = [
+      { marca: 'Toyota', modelo: 'Corolla XEi', ano: '2022/2023', km: '38.000 km', preco: 'R$ 142.900', desc: '-12%', novo: false },
+      { marca: 'Honda', modelo: 'Civic Touring', ano: '2023/2023', km: '12.000 km', preco: 'R$ 168.500', desc: '-8%', novo: true },
+      { marca: 'Volkswagen', modelo: 'T-Cross Highline', ano: '2022/2022', km: '55.000 km', preco: 'R$ 118.900', desc: '-15%', novo: false },
+      { marca: 'Fiat', modelo: 'Pulse Impetus', ano: '2023/2024', km: '8.000 km', preco: 'R$ 98.700', desc: '-5%', novo: true },
+    ];
+
+    const grid = document.getElementById('destaques');
+    veiculosDestaque.forEach(car => {
+      grid.innerHTML += `
+        <a href="veiculo.html" class="card-veiculo" style="text-decoration:none;">
+          <div class="card-veiculo-foto">
+            <span>🚗</span>
+            <div class="card-veiculo-badges">
+              <span class="badge badge-gold">${car.desc} FIPE</span>
+              ${car.novo ? '<span class="badge badge-blue">NOVO</span>' : ''}
+            </div>
+            <button class="btn-fav" onclick="event.preventDefault()">♡</button>
+          </div>
+          <div class="card-veiculo-info">
+            <p class="card-veiculo-marca">${car.marca}</p>
+            <p class="card-veiculo-modelo">${car.modelo}</p>
+            <div class="card-veiculo-tags">
+              <span class="tag">${car.ano}</span>
+              <span class="tag">${car.km}</span>
+            </div>
+            <div class="card-veiculo-footer">
+              <span class="card-veiculo-preco">${car.preco}</span>
+              <button class="btn btn-dark btn-sm">Ver</button>
+            </div>
+          </div>
+        </a>`;
+    });
+
+    // Favoritar
+    document.querySelectorAll('.btn-fav').forEach(btn => {
+      btn.addEventListener('click', function(e) {
+        e.preventDefault();
+        this.classList.toggle('active');
+        this.textContent = this.classList.contains('active') ? '❤️' : '♡';
+      });
+    });
+  </script>
+
+  <style>
+    .marca-btn {
+      border: 1.5px solid var(--gray-2);
+      border-radius: var(--radius-md);
+      padding: 14px 20px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      min-width: 90px;
+      background: #fafafa;
+      transition: var(--transition);
+      text-decoration: none;
+    }
+    .marca-btn:hover {
+      border-color: var(--gold);
+      background: rgba(201,168,76,0.06);
+      transform: translateY(-2px);
+    }
+  </style>
+
+</body>
+</html>

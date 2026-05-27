@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Comprar — Marketplace de Veículos</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    .listagem-wrap { display: flex; gap: 24px; padding: 28px 0 48px; }
+    .listagem-content { flex: 1; min-width: 0; }
+    .tabs-bar { background: var(--white); border-bottom: 1px solid var(--gray-2); padding: 0 0 0 0; }
+    .tabs-bar .container { display: flex; align-items: center; justify-content: space-between; }
+    .tabs { display: flex; gap: 4px; }
+    .tab-btn {
+      background: none; border: none; cursor: pointer;
+      font-size: 13px; font-weight: 700; padding: 14px 20px;
+      border-bottom: 2px solid transparent; font-family: var(--font);
+      color: var(--gray-5); display: flex; align-items: center; gap: 6px;
+      transition: var(--transition);
+    }
+    .tab-btn.active { background: var(--gold); color: var(--dark); border-radius: 8px 8px 0 0; border-bottom-color: var(--gold); }
+    .toggles { display: flex; gap: 20px; align-items: center; padding: 12px 0; }
+    .listagem-topo {
+      display: flex; align-items: center; gap: 12px;
+      margin-bottom: 20px; flex-wrap: wrap;
+    }
+    .view-btns { display: flex; border: 1.5px solid var(--gray-2); border-radius: var(--radius-md); overflow: hidden; }
+    .view-btn {
+      padding: 8px 12px; border: none; cursor: pointer;
+      background: var(--white); color: var(--gray-5);
+      font-size: 16px; transition: var(--transition);
+    }
+    .view-btn.active { background: var(--gold); color: var(--dark); }
+
+    /* Lista view */
+    .card-veiculo.lista {
+      display: flex; flex-direction: row;
+    }
+    .card-veiculo.lista .card-veiculo-foto {
+      width: 200px; height: auto; flex-shrink: 0;
+    }
+    .card-veiculo.lista .card-veiculo-info { flex: 1; }
+  </style>
+</head>
+<body>
+
+  <!-- ══ NAVBAR ══ -->
+  <nav class="navbar">
+    <div class="container">
+      <a href="home.html" class="navbar-logo">
+        <div class="navbar-logo-icon">AUTO</div>
+        <span class="navbar-logo-text">LOGO</span>
+      </a>
+      <div class="navbar-menu">
+        <a href="home.html">Início</a>
+        <a href="veiculos.html" class="active">Comprar</a>
+        <a href="negociacoes.html">Negociações</a>
+        <a href="compras.html">Compras Realizadas</a>
+        <a href="#">Parceiros</a>
+      </div>
+      <div class="navbar-actions">
+        <button class="icon-btn">🔍</button>
+        <button class="icon-btn">🔔</button>
+        <button class="icon-btn">♡</button>
+        <div class="navbar-user">
+          <div class="navbar-avatar">T</div>
+          <div>
+            <p class="navbar-user-name">Thalis</p>
+            <p class="navbar-user-empresa">TH Auto Repasse</p>
+          </div>
+          <span style="color:#666; font-size:10px;">▼</span>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ══ BREADCRUMB ══ -->
+  <div class="breadcrumb">
+    <div class="container">
+      <ul class="breadcrumb-list">
+        <li><a href="home.html">Início</a></li>
+        <li class="sep">›</li>
+        <li><a href="veiculos.html">Comprar</a></li>
+        <li class="sep">›</li>
+        <li class="current">Venda direta</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ══ TABS ══ -->
+  <div class="tabs-bar">
+    <div class="container">
+      <div class="tabs">
+        <button class="tab-btn active">🚗 Venda direta</button>
+        <button class="tab-btn">🔔 Eventos</button>
+      </div>
+      <div class="toggles">
+        <div class="toggle-switch" onclick="this.querySelector('.toggle-track').classList.toggle('on')">
+          <div class="toggle-track"><div class="toggle-thumb"></div></div>
+          <span class="toggle-label">Apenas com compre já</span>
+        </div>
+        <div class="toggle-switch" onclick="this.querySelector('.toggle-track').classList.toggle('on')">
+          <div class="toggle-track"><div class="toggle-thumb"></div></div>
+          <span class="toggle-label">Apenas favoritos</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ CONTEÚDO ══ -->
+  <div class="container">
+    <div class="listagem-wrap">
+
+      <!-- FILTROS -->
+      <aside class="filtros-sidebar">
+        <p class="filtros-titulo">Tipo</p>
+        <div class="filtros-tipo">
+          <button class="filtros-tipo-btn active" onclick="setTipo(this)">
+            <span>🚗</span><span>Carros</span>
+          </button>
+          <button class="filtros-tipo-btn" onclick="setTipo(this)">
+            <span>🚛</span><span>Pesados</span>
+          </button>
+          <button class="filtros-tipo-btn" onclick="setTipo(this)">
+            <span>🏍️</span><span>Motos</span>
+          </button>
+        </div>
+
+        <div class="filtros-divider"></div>
+
+        <p class="filtros-titulo">Localização</p>
+        <select class="form-input form-select mb-16" style="font-size:12px;">
+          <option>Cidade ou Estado</option>
+          <option>São Paulo - SP</option>
+          <option>Rio de Janeiro - RJ</option>
+          <option>Goiânia - GO</option>
+          <option>Curitiba - PR</option>
+          <option>Belo Horizonte - MG</option>
+        </select>
+
+        <div class="filtros-divider"></div>
+
+        <p class="filtros-titulo">Marca</p>
+        <div class="filtros-checkbox mb-16">
+          <label><input type="checkbox" /> Toyota</label>
+          <label><input type="checkbox" /> Honda</label>
+          <label><input type="checkbox" /> Chevrolet</label>
+          <label><input type="checkbox" /> Ford</label>
+          <label><input type="checkbox" /> Volkswagen</label>
+          <label><input type="checkbox" /> Fiat</label>
+          <label><input type="checkbox" /> Renault</label>
+          <label><input type="checkbox" /> Hyundai</label>
+        </div>
+
+        <div class="filtros-divider"></div>
+
+        <p class="filtros-titulo">Faixa de Preço</p>
+        <div class="filtros-checkbox mb-16">
+          <label><input type="radio" name="preco" /> Até R$ 50.000</label>
+          <label><input type="radio" name="preco" /> R$ 50k – R$ 100k</label>
+          <label><input type="radio" name="preco" /> R$ 100k – R$ 150k</label>
+          <label><input type="radio" name="preco" /> Acima de R$ 150k</label>
+        </div>
+
+        <div class="filtros-divider"></div>
+
+        <p class="filtros-titulo">Ano</p>
+        <div class="form-row mb-16" style="gap:8px;">
+          <select class="form-input form-select" style="font-size:11px;">
+            <option>De</option>
+            <option>2018</option><option>2019</option><option>2020</option>
+            <option>2021</option><option>2022</option><option>2023</option><option>2024</option>
+          </select>
+          <select class="form-input form-select" style="font-size:11px;">
+            <option>Até</option>
+            <option>2018</option><option>2019</option><option>2020</option>
+            <option>2021</option><option>2022</option><option>2023</option><option>2024</option>
+          </select>
+        </div>
+
+        <div class="filtros-divider"></div>
+
+        <p class="filtros-titulo">Laudo Cautelar</p>
+        <div class="filtros-checkbox mb-20">
+          <label><input type="checkbox" /> Aprovado</label>
+          <label><input type="checkbox" /> Aprovado com restrição</label>
+        </div>
+
+        <div class="filtros-actions">
+          <button class="btn btn-ghost btn-sm" style="flex:1;" onclick="limparFiltros()">Limpar</button>
+          <button class="btn btn-primary btn-sm" style="flex:1;">Filtrar</button>
+        </div>
+      </aside>
+
+      <!-- LISTAGEM -->
+      <div class="listagem-content">
+
+        <!-- Topo -->
+        <div class="listagem-topo">
+          <button class="btn btn-primary btn-sm" style="display:flex; align-items:center; gap:6px;">
+            ≡ Filtros (0)
+          </button>
+          <p style="color:var(--gray-5); font-size:13px;">
+            Encontramos <strong id="total-veiculos">6</strong> anúncios
+          </p>
+          <div style="flex:1;"></div>
+          <div style="display:flex; align-items:center; gap:8px; background:var(--white); border:1.5px solid var(--gray-2); border-radius:var(--radius-md); padding:8px 14px; min-width:200px;">
+            <span style="color:#aaa;">🔍</span>
+            <input type="text" placeholder="Digite a marca..." id="busca-listagem" style="border:none; outline:none; font-size:12px; font-family:var(--font); color:var(--dark); width:100%; background:transparent;" />
+          </div>
+          <select class="form-input form-select" style="width:auto; font-size:12px;" id="ordenacao">
+            <option value="novo">↕ Mais novo</option>
+            <option value="menor-preco">↕ Menor preço</option>
+            <option value="maior-preco">↕ Maior preço</option>
+            <option value="menor-km">↕ Menor km</option>
+          </select>
+          <div class="view-btns">
+            <button class="view-btn active" onclick="setView('grid', this)">⊞</button>
+            <button class="view-btn" onclick="setView('lista', this)">☰</button>
+          </div>
+        </div>
+
+        <!-- Grid de veículos -->
+        <div class="veiculo-grid cols-3" id="grid-veiculos"></div>
+
+        <!-- Paginação -->
+        <div class="paginacao">
+          <select class="form-input" style="width:auto; font-size:12px;">
+            <option>10 por página</option>
+            <option>20 por página</option>
+            <option>30 por página</option>
+          </select>
+          <div class="paginacao-btns">
+            <span style="color:var(--gray-5); font-size:12px; margin-right:8px;" id="pag-info">6 resultados</span>
+            <button class="paginacao-btn">‹</button>
+            <button class="paginacao-btn active">1</button>
+            <button class="paginacao-btn">2</button>
+            <button class="paginacao-btn">›</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <a href="https://wa.me/5500000000000" target="_blank" class="whatsapp-float">💬</a>
+
+  <script>
+    const veiculos = [
+      { id:1, marca:'Renault', modelo:'Logan Zen Flex 1.0', ano:'2023/2024', km:'160.402 km', preco:'R$ 45.900', desc:'-27%', cambio:'Manual', combustivel:'Flex', cidade:'São Paulo - SP', codigo:'DIR6147', tempo:'33d 21h', extrato:true, novo:false },
+      { id:2, marca:'Toyota', modelo:'Corolla XEi 2.0', ano:'2022/2023', km:'38.000 km', preco:'R$ 142.900', desc:'-12%', cambio:'Automático', combustivel:'Flex', cidade:'Curitiba - PR', codigo:'DIR6201', tempo:'5d 4h', extrato:true, novo:true },
+      { id:3, marca:'Honda', modelo:'Civic Touring 1.5T', ano:'2023/2023', km:'12.000 km', preco:'R$ 168.500', desc:'-8%', cambio:'CVT', combustivel:'Flex', cidade:'Belo Horizonte - MG', codigo:'DIR6315', tempo:'12d 6h', extrato:false, novo:true },
+      { id:4, marca:'Volkswagen', modelo:'T-Cross Highline', ano:'2022/2022', km:'55.000 km', preco:'R$ 118.900', desc:'-15%', cambio:'Automático', combustivel:'Flex', cidade:'Rio de Janeiro - RJ', codigo:'DIR6089', tempo:'20d 2h', extrato:true, novo:false },
+      { id:5, marca:'Fiat', modelo:'Pulse Impetus 1.0T', ano:'2023/2024', km:'8.000 km', preco:'R$ 98.700', desc:'-5%', cambio:'Automático', combustivel:'Flex', cidade:'Goiânia - GO', codigo:'DIR6422', tempo:'2d 14h', extrato:false, novo:true },
+      { id:6, marca:'Chevrolet', modelo:'Onix Plus Premier', ano:'2022/2023', km:'42.000 km', preco:'R$ 89.900', desc:'-10%', cambio:'Automático', combustivel:'Flex', cidade:'Porto Alegre - RS', codigo:'DIR6188', tempo:'8d 18h', extrato:true, novo:false },
+    ];
+
+    let viewAtual = 'grid';
+    let favoritos = [];
+
+    function renderVeiculos(lista) {
+      const grid = document.getElementById('grid-veiculos');
+      grid.className = viewAtual === 'grid' ? 'veiculo-grid cols-3' : 'flex flex-col gap-12';
+      grid.innerHTML = '';
+      lista.forEach(car => {
+        const div = document.createElement('a');
+        div.href = 'veiculo.html';
+        div.className = 'card-veiculo' + (viewAtual === 'lista' ? ' lista' : '');
+        div.style.textDecoration = 'none';
+        div.innerHTML = `
+          <div class="card-veiculo-foto">
+            <span>🚗</span>
+            <div class="card-veiculo-badges">
+              <span class="badge badge-gold">${car.desc} FIPE</span>
+              ${car.extrato ? '<span class="badge badge-green">✓ EXTRATO</span>' : ''}
+              ${car.novo ? '<span class="badge badge-blue">NOVO</span>' : ''}
+            </div>
+            <button class="btn-fav ${favoritos.includes(car.id) ? 'active' : ''}"
+              onclick="toggleFav(event, ${car.id}, this)">
+              ${favoritos.includes(car.id) ? '❤️' : '♡'}
+            </button>
+          </div>
+          <div class="card-veiculo-info">
+            <p class="card-veiculo-marca">${car.marca} · <span style="font-size:9px; color:var(--gray-4);">#${car.codigo}</span></p>
+            <p class="card-veiculo-modelo">${car.modelo}</p>
+            <div class="card-veiculo-tags">
+              <span class="tag">${car.ano}</span>
+              <span class="tag">${car.km}</span>
+              <span class="tag">${car.cambio}</span>
+              <span class="tag">${car.combustivel}</span>
+            </div>
+            <div class="card-veiculo-meta">
+              <span>📍 ${car.cidade}</span>
+              <span style="margin-left:auto;">⏱ ${car.tempo}</span>
+            </div>
+            <div class="card-veiculo-footer">
+              <span class="card-veiculo-preco">${car.preco}</span>
+              <button class="btn btn-dark btn-sm">Ver detalhes</button>
+            </div>
+          </div>`;
+        grid.appendChild(div);
+      });
+    }
+
+    function toggleFav(e, id, btn) {
+      e.preventDefault();
+      if (favoritos.includes(id)) {
+        favoritos = favoritos.filter(f => f !== id);
+        btn.classList.remove('active');
+        btn.textContent = '♡';
+      } else {
+        favoritos.push(id);
+        btn.classList.add('active');
+        btn.textContent = '❤️';
+      }
+    }
+
+    function setView(view, btn) {
+      viewAtual = view;
+      document.querySelectorAll('.view-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderVeiculos(veiculos);
+    }
+
+    function setTipo(btn) {
+      document.querySelectorAll('.filtros-tipo-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+
+    function limparFiltros() {
+      document.querySelectorAll('.filtros-checkbox input').forEach(i => i.checked = false);
+      document.querySelectorAll('select').forEach(s => s.selectedIndex = 0);
+    }
+
+    // Busca em tempo real
+    document.getElementById('busca-listagem').addEventListener('input', function() {
+      const q = this.value.toLowerCase();
+      const filtrados = veiculos.filter(v =>
+        v.marca.toLowerCase().includes(q) || v.modelo.toLowerCase().includes(q)
+      );
+      document.getElementById('total-veiculos').textContent = filtrados.length;
+      renderVeiculos(filtrados);
+    });
+
+    renderVeiculos(veiculos);
+  </script>
+
+</body>
+</html>

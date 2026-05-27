@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Entrar — Marketplace de Veículos</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    body { background: var(--dark); }
+
+    .auth-wrap {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* ── LADO ESQUERDO ── */
+    .auth-left {
+      flex: 1;
+      background: linear-gradient(135deg, var(--dark) 0%, #222 60%, #111 100%);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 48px;
+      position: relative;
+      overflow: hidden;
+    }
+    .auth-left::before {
+      content: '';
+      position: absolute;
+      right: -100px; top: -100px;
+      width: 500px; height: 500px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(201,168,76,0.1) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .auth-left::after {
+      content: '';
+      position: absolute;
+      left: -60px; bottom: -60px;
+      width: 300px; height: 300px;
+      border-radius: 50%;
+      border: 1px solid rgba(201,168,76,0.13);
+      pointer-events: none;
+    }
+    .auth-left-copy { color: #333; font-size: 11px; }
+
+    /* ── LADO DIREITO ── */
+    .auth-right {
+      width: 480px;
+      background: var(--white);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 48px 40px;
+      overflow-y: auto;
+    }
+
+    /* ── PROGRESS BAR ── */
+    .progress-bar {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 28px;
+    }
+    .progress-step {
+      flex: 1; height: 4px; border-radius: 4px;
+      background: var(--gray-2);
+      transition: var(--transition);
+    }
+    .progress-step.done { background: var(--gold); }
+
+    /* ── TIPO PESSOA ── */
+    .tipo-cards {
+      display: flex;
+      gap: 14px;
+      margin-bottom: 28px;
+    }
+    .tipo-card {
+      flex: 1;
+      border: 2px solid var(--gray-2);
+      border-radius: var(--radius-lg);
+      padding: 24px 16px;
+      text-align: center;
+      cursor: pointer;
+      background: #fafafa;
+      transition: var(--transition);
+    }
+    .tipo-card:hover { border-color: var(--gold); }
+    .tipo-card.active {
+      border-color: var(--gold);
+      background: rgba(201,168,76,0.06);
+    }
+    .tipo-card-icon { font-size: 36px; display: block; margin-bottom: 10px; }
+    .tipo-card-titulo { font-size: 14px; font-weight: 700; color: var(--dark); margin-bottom: 4px; }
+    .tipo-card-sub { font-size: 11px; color: var(--gray-5); font-weight: 400; }
+    .tipo-card-check {
+      width: 20px; height: 20px; border-radius: 50%;
+      background: var(--gold); color: var(--dark);
+      display: none; align-items: center; justify-content: center;
+      margin: 12px auto 0; font-size: 11px; font-weight: 800;
+    }
+    .tipo-card.active .tipo-card-check { display: flex; }
+
+    /* ── TELAS ── */
+    .tela { display: none; }
+    .tela.ativa { display: block; }
+
+    /* ── DIVIDER ── */
+    .divider {
+      display: flex; align-items: center; gap: 12px; margin: 18px 0;
+    }
+    .divider-line { flex: 1; height: 1px; background: var(--gray-2); }
+    .divider-text { color: var(--gray-3); font-size: 11px; font-weight: 600; }
+
+    .auth-link {
+      text-align: center; color: var(--gray-5); font-size: 12px; margin-top: 16px;
+    }
+    .auth-link a { color: var(--gold); font-weight: 700; }
+
+    .btn-voltar {
+      background: none; border: none; cursor: pointer;
+      color: var(--gray-5); font-size: 13px; font-weight: 600;
+      padding: 0; margin-bottom: 24px;
+      display: flex; align-items: center; gap: 6px;
+      font-family: var(--font);
+      transition: var(--transition);
+    }
+    .btn-voltar:hover { color: var(--dark); }
+
+    .input-senha-wrap { position: relative; }
+    .btn-olho {
+      position: absolute; right: 12px; top: 50%;
+      transform: translateY(-50%);
+      background: none; border: none; cursor: pointer;
+      font-size: 16px; color: var(--gray-4);
+    }
+
+    @media (max-width: 768px) {
+      .auth-left { display: none; }
+      .auth-right { width: 100%; padding: 32px 24px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="auth-wrap">
+
+  <!-- ══ LADO ESQUERDO ══ -->
+  <div class="auth-left">
+    <!-- Logo -->
+    <a href="index.html" class="navbar-logo">
+      <div class="navbar-logo-icon">AUTO</div>
+      <span class="navbar-logo-text">LOGO</span>
+    </a>
+
+    <!-- Texto central -->
+    <div>
+      <div class="hero-badge" style="margin-bottom:24px;">
+        <span></span>
+        <p>Marketplace de Veículos</p>
+      </div>
+      <h1 class="hero-title" style="font-size:36px;">
+        As melhores ofertas<br>
+        <span>esperando por você.</span>
+      </h1>
+      <p class="hero-subtitle" style="font-size:14px; margin-bottom:40px;">
+        Cadastre-se e tenha acesso a mais de<br>
+        400 veículos selecionados com as<br>
+        melhores condições do mercado.
+      </p>
+
+      <!-- Stats -->
+      <div style="display:flex; gap:12px;">
+        <div style="background:rgba(255,255,255,0.05); border:1px solid rgba(201,168,76,0.1); border-radius:12px; padding:14px 18px; text-align:center;">
+          <p style="color:var(--gold); font-size:20px; font-weight:800; margin:0; letter-spacing:-0.5px;">400+</p>
+          <p class="uppercase" style="color:#666; margin:4px 0 0;">Veículos</p>
+        </div>
+        <div style="background:rgba(255,255,255,0.05); border:1px solid rgba(201,168,76,0.1); border-radius:12px; padding:14px 18px; text-align:center;">
+          <p style="color:var(--gold); font-size:20px; font-weight:800; margin:0; letter-spacing:-0.5px;">100%</p>
+          <p class="uppercase" style="color:#666; margin:4px 0 0;">Verificados</p>
+        </div>
+        <div style="background:rgba(255,255,255,0.05); border:1px solid rgba(201,168,76,0.1); border-radius:12px; padding:14px 18px; text-align:center;">
+          <p style="color:var(--gold); font-size:20px; font-weight:800; margin:0; letter-spacing:-0.5px;">24h</p>
+          <p class="uppercase" style="color:#666; margin:4px 0 0;">Suporte</p>
+        </div>
+      </div>
+    </div>
+
+    <p class="auth-left-copy">© 2026 Marketplace de Veículos · Todos os direitos reservados</p>
+  </div>
+
+  <!-- ══ LADO DIREITO ══ -->
+  <div class="auth-right">
+
+    <!-- ═══ TELA: LOGIN ═══ -->
+    <div class="tela ativa" id="tela-login">
+      <h2 style="font-size:26px; font-weight:800; margin:0 0 6px; letter-spacing:-0.5px;">Bem-vindo de volta</h2>
+      <p style="color:var(--gray-5); font-size:13px; font-weight:300; margin:0 0 32px;">Entre na sua conta para acessar as ofertas</p>
+
+      <div class="form-group mb-16">
+        <label class="form-label">E-mail</label>
+        <input type="email" class="form-input" id="login-email" placeholder="seu@email.com" />
+      </div>
+
+      <div class="form-group mb-8">
+        <label class="form-label">Senha</label>
+        <div class="input-senha-wrap">
+          <input type="password" class="form-input" id="login-senha" placeholder="Digite sua senha" />
+          <button class="btn-olho" onclick="toggleSenha('login-senha', this)">👁️</button>
+        </div>
+      </div>
+
+      <div style="text-align:right; margin-bottom:24px;">
+        <a href="#" style="color:var(--gold); font-size:12px; font-weight:600;">Esqueci minha senha</a>
+      </div>
+
+      <button class="btn btn-primary btn-full btn-lg" onclick="fazerLogin()">Entrar</button>
+
+      <div class="divider">
+        <div class="divider-line"></div>
+        <span class="divider-text">ou</span>
+        <div class="divider-line"></div>
+      </div>
+
+      <p class="auth-link">
+        Não tem conta? <a href="#" onclick="irPara('tela-tipo')">Criar conta grátis</a>
+      </p>
+    </div>
+
+    <!-- ═══ TELA: ESCOLHER TIPO ═══ -->
+    <div class="tela" id="tela-tipo">
+      <button class="btn-voltar" onclick="irPara('tela-login')">← Voltar</button>
+
+      <h2 style="font-size:26px; font-weight:800; margin:0 0 6px; letter-spacing:-0.5px;">Criar conta</h2>
+      <p style="color:var(--gray-5); font-size:13px; font-weight:300; margin:0 0 28px;">Selecione o tipo de pessoa para continuar</p>
+
+      <div class="tipo-cards">
+        <div class="tipo-card" id="card-pf" onclick="selecionarTipo('pf')">
+          <span class="tipo-card-icon">🧑</span>
+          <p class="tipo-card-titulo">Pessoa Física</p>
+          <p class="tipo-card-sub">CPF · Comprador individual</p>
+          <div class="tipo-card-check">✓</div>
+        </div>
+        <div class="tipo-card" id="card-pj" onclick="selecionarTipo('pj')">
+          <span class="tipo-card-icon">🏢</span>
+          <p class="tipo-card-titulo">Pessoa Jurídica</p>
+          <p class="tipo-card-sub">CNPJ · Empresa ou revenda</p>
+          <div class="tipo-card-check">✓</div>
+        </div>
+      </div>
+
+      <button class="btn btn-primary btn-full btn-lg" id="btn-continuar-tipo" disabled onclick="irParaCadastro()">
+        Continuar →
+      </button>
+
+      <p class="auth-link">
+        Já tem conta? <a href="#" onclick="irPara('tela-login')">Fazer login</a>
+      </p>
+    </div>
+
+    <!-- ═══ TELA: CADASTRO STEP 1 ═══ -->
+    <div class="tela" id="tela-cadastro-1">
+      <button class="btn-voltar" onclick="irPara('tela-tipo')">← Voltar</button>
+
+      <div class="progress-bar">
+        <div class="progress-step done"></div>
+        <div class="progress-step"></div>
+      </div>
+
+      <h2 style="font-size:22px; font-weight:800; margin:0 0 4px; letter-spacing:-0.5px;" id="titulo-step1">Dados pessoais</h2>
+      <p style="color:var(--gray-5); font-size:12px; font-weight:300; margin:0 0 24px;">Passo 1 de 2</p>
+
+      <!-- Campos PF -->
+      <div id="campos-pf">
+        <div class="form-group mb-16">
+          <label class="form-label">Nome completo</label>
+          <input type="text" class="form-input" id="pf-nome" placeholder="Seu nome completo" />
+        </div>
+        <div class="form-group mb-16">
+          <label class="form-label">CPF</label>
+          <input type="text" class="form-input" id="pf-cpf" placeholder="000.000.000-00" maxlength="14" oninput="mascaraCPF(this)" />
+        </div>
+        <div class="form-group mb-16">
+          <label class="form-label">Data de nascimento</label>
+          <input type="date" class="form-input" id="pf-nascimento" />
+        </div>
+        <div class="form-group mb-24">
+          <label class="form-label">WhatsApp</label>
+          <input type="text" class="form-input" id="pf-whatsapp" placeholder="(00) 00000-0000" maxlength="15" oninput="mascaraTel(this)" />
+        </div>
+      </div>
+
+      <!-- Campos PJ -->
+      <div id="campos-pj" style="display:none;">
+        <div class="form-group mb-16">
+          <label class="form-label">Razão Social</label>
+          <input type="text" class="form-input" id="pj-razao" placeholder="Nome da empresa" />
+        </div>
+        <div class="form-group mb-16">
+          <label class="form-label">CNPJ</label>
+          <input type="text" class="form-input" id="pj-cnpj" placeholder="00.000.000/0001-00" maxlength="18" oninput="mascaraCNPJ(this)" />
+        </div>
+        <div class="form-group mb-16">
+          <label class="form-label">Nome do responsável</label>
+          <input type="text" class="form-input" id="pj-responsavel" placeholder="Nome do responsável" />
+        </div>
+        <div class="form-group mb-24">
+          <label class="form-label">WhatsApp</label>
+          <input type="text" class="form-input" id="pj-whatsapp" placeholder="(00) 00000-0000" maxlength="15" oninput="mascaraTel(this)" />
+        </div>
+      </div>
+
+      <button class="btn btn-primary btn-full btn-lg" onclick="irPara('tela-cadastro-2')">Continuar →</button>
+
+      <p class="auth-link">
+        Já tem conta? <a href="#" onclick="irPara('tela-login')">Fazer login</a>
+      </p>
+    </div>
+
+    <!-- ═══ TELA: CADASTRO STEP 2 ═══ -->
+    <div class="tela" id="tela-cadastro-2">
+      <button class="btn-voltar" onclick="irPara('tela-cadastro-1')">← Voltar</button>
+
+      <div class="progress-bar">
+        <div class="progress-step done"></div>
+        <div class="progress-step done"></div>
+      </div>
+
+      <h2 style="font-size:22px; font-weight:800; margin:0 0 4px; letter-spacing:-0.5px;">Acesso e localização</h2>
+      <p style="color:var(--gray-5); font-size:12px; font-weight:300; margin:0 0 24px;">Passo 2 de 2</p>
+
+      <div class="form-group mb-16">
+        <label class="form-label">E-mail</label>
+        <input type="email" class="form-input" id="cad-email" placeholder="seu@email.com" />
+      </div>
+
+      <div class="form-group mb-16">
+        <label class="form-label">Senha</label>
+        <div class="input-senha-wrap">
+          <input type="password" class="form-input" id="cad-senha" placeholder="Mínimo 8 caracteres" />
+          <button class="btn-olho" onclick="toggleSenha('cad-senha', this)">👁️</button>
+        </div>
+      </div>
+
+      <div class="form-group mb-16">
+        <label class="form-label">Confirmar senha</label>
+        <div class="input-senha-wrap">
+          <input type="password" class="form-input" id="cad-confirma" placeholder="Repita sua senha" />
+          <button class="btn-olho" onclick="toggleSenha('cad-confirma', this)">👁️</button>
+        </div>
+      </div>
+
+      <div class="form-row mb-24">
+        <div class="form-group">
+          <label class="form-label">Cidade</label>
+          <input type="text" class="form-input" id="cad-cidade" placeholder="Sua cidade" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Estado</label>
+          <select class="form-input form-select" id="cad-estado">
+            <option value="">UF</option>
+            <option>AC</option><option>AL</option><option>AP</option><option>AM</option>
+            <option>BA</option><option>CE</option><option>DF</option><option>ES</option>
+            <option>GO</option><option>MA</option><option>MT</option><option>MS</option>
+            <option>MG</option><option>PA</option><option>PB</option><option>PR</option>
+            <option>PE</option><option>PI</option><option>RJ</option><option>RN</option>
+            <option>RS</option><option>RO</option><option>RR</option><option>SC</option>
+            <option>SP</option><option>SE</option><option>TO</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Termos -->
+      <label style="display:flex; align-items:flex-start; gap:10px; cursor:pointer; margin-bottom:24px;">
+        <input type="checkbox" id="aceito-termos" style="accent-color:var(--gold); margin-top:2px; width:15px; height:15px; flex-shrink:0;" />
+        <span style="color:var(--gray-5); font-size:11px; line-height:1.6;">
+          Concordo com os <a href="#" style="color:var(--gold); font-weight:700;">Termos de Uso</a> e
+          <a href="#" style="color:var(--gold); font-weight:700;">Política de Privacidade</a>
+        </span>
+      </label>
+
+      <button class="btn btn-primary btn-full btn-lg" onclick="criarConta()">Criar conta</button>
+
+      <p class="auth-link">
+        Já tem conta? <a href="#" onclick="irPara('tela-login')">Fazer login</a>
+      </p>
+    </div>
+
+  </div><!-- /auth-right -->
+</div><!-- /auth-wrap -->
+
+<script>
+  let tipoSelecionado = null;
+
+  // Navegar entre telas
+  function irPara(id) {
+    document.querySelectorAll('.tela').forEach(t => t.classList.remove('ativa'));
+    document.getElementById(id).classList.add('ativa');
+  }
+
+  // Selecionar tipo de pessoa
+  function selecionarTipo(tipo) {
+    tipoSelecionado = tipo;
+    document.querySelectorAll('.tipo-card').forEach(c => c.classList.remove('active'));
+    document.getElementById('card-' + tipo).classList.add('active');
+    document.getElementById('btn-continuar-tipo').disabled = false;
+  }
+
+  // Ir para cadastro com base no tipo
+  function irParaCadastro() {
+    if (!tipoSelecionado) return;
+    if (tipoSelecionado === 'pf') {
+      document.getElementById('campos-pf').style.display = 'block';
+      document.getElementById('campos-pj').style.display = 'none';
+      document.getElementById('titulo-step1').textContent = 'Dados pessoais';
+    } else {
+      document.getElementById('campos-pf').style.display = 'none';
+      document.getElementById('campos-pj').style.display = 'block';
+      document.getElementById('titulo-step1').textContent = 'Dados da empresa';
+    }
+    irPara('tela-cadastro-1');
+  }
+
+  // Toggle visibilidade da senha
+  function toggleSenha(inputId, btn) {
+    const input = document.getElementById(inputId);
+    if (input.type === 'password') {
+      input.type = 'text';
+      btn.textContent = '🙈';
+    } else {
+      input.type = 'password';
+      btn.textContent = '👁️';
+    }
+  }
+
+  // Máscaras de input
+  function mascaraCPF(input) {
+    let v = input.value.replace(/\D/g, '').slice(0, 11);
+    v = v.replace(/(\d{3})(\d)/, '$1.$2');
+    v = v.replace(/(\d{3})(\d)/, '$1.$2');
+    v = v.replace(/(\d{3})(\d{1,2})$/, '$1-$2');
+    input.value = v;
+  }
+
+  function mascaraCNPJ(input) {
+    let v = input.value.replace(/\D/g, '').slice(0, 14);
+    v = v.replace(/(\d{2})(\d)/, '$1.$2');
+    v = v.replace(/(\d{3})(\d)/, '$1.$2');
+    v = v.replace(/(\d{3})(\d)/, '$1/$2');
+    v = v.replace(/(\d{4})(\d{1,2})$/, '$1-$2');
+    input.value = v;
+  }
+
+  function mascaraTel(input) {
+    let v = input.value.replace(/\D/g, '').slice(0, 11);
+    v = v.replace(/(\d{2})(\d)/, '($1) $2');
+    v = v.replace(/(\d{5})(\d{1,4})$/, '$1-$2');
+    input.value = v;
+  }
+
+  // Login (placeholder — integração com Supabase virá depois)
+  function fazerLogin() {
+    const email = document.getElementById('login-email').value;
+    const senha = document.getElementById('login-senha').value;
+    if (!email || !senha) {
+      alert('Preencha e-mail e senha.');
+      return;
+    }
+    // TODO: integrar com Supabase Auth
+    window.location.href = 'home.html';
+  }
+
+  // Criar conta (placeholder — integração com Supabase virá depois)
+  function criarConta() {
+    const email    = document.getElementById('cad-email').value;
+    const senha    = document.getElementById('cad-senha').value;
+    const confirma = document.getElementById('cad-confirma').value;
+    const termos   = document.getElementById('aceito-termos').checked;
+
+    if (!email || !senha || !confirma) { alert('Preencha todos os campos.'); return; }
+    if (senha !== confirma) { alert('As senhas não coincidem.'); return; }
+    if (senha.length < 8)  { alert('A senha precisa ter no mínimo 8 caracteres.'); return; }
+    if (!termos)           { alert('Aceite os Termos de Uso para continuar.'); return; }
+
+    // TODO: integrar com Supabase Auth
+    window.location.href = 'home.html';
+  }
+</script>
+
+</body>
+</html>

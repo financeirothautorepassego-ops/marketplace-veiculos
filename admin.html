@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin — Cadastro de Veículos</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    .admin-wrap { display: grid; grid-template-columns: 220px 1fr; min-height: 100vh; }
+
+    /* Sidebar admin */
+    .admin-sidebar {
+      background: var(--dark);
+      padding: 28px 20px;
+      position: sticky; top: 0; height: 100vh;
+      overflow-y: auto;
+    }
+    .admin-menu { margin-top: 32px; display: flex; flex-direction: column; gap: 4px; }
+    .admin-menu-item {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 14px; border-radius: var(--radius-md);
+      color: #aaa; font-size: 13px; font-weight: 500;
+      cursor: pointer; transition: var(--transition);
+      text-decoration: none; border: none; background: none;
+      font-family: var(--font); width: 100%; text-align: left;
+    }
+    .admin-menu-item:hover { background: rgba(255,255,255,0.06); color: var(--white); }
+    .admin-menu-item.active { background: rgba(201,168,76,0.12); color: var(--gold); font-weight: 700; }
+    .admin-menu-item span:first-child { font-size: 16px; }
+    .admin-badge {
+      margin-left: auto; background: var(--gold); color: var(--dark);
+      font-size: 9px; font-weight: 800; padding: 2px 7px; border-radius: 20px;
+    }
+
+    /* Conteúdo admin */
+    .admin-content { background: var(--gray-1); padding: 32px 40px; }
+
+    /* Tabs método */
+    .metodo-tabs { display: flex; gap: 12px; margin-bottom: 28px; }
+    .metodo-tab {
+      flex: 1; padding: 20px; border-radius: var(--radius-lg);
+      border: 2px solid var(--gray-2); background: var(--white);
+      cursor: pointer; transition: var(--transition); text-align: center;
+    }
+    .metodo-tab:hover { border-color: var(--gold); }
+    .metodo-tab.active { border-color: var(--gold); background: rgba(201,168,76,0.05); }
+    .metodo-tab-icon { font-size: 32px; margin-bottom: 10px; display: block; }
+    .metodo-tab-titulo { font-size: 14px; font-weight: 700; color: var(--dark); margin-bottom: 4px; }
+    .metodo-tab-sub { font-size: 11px; color: var(--gray-5); font-weight: 400; }
+
+    /* Seções */
+    .secao { display: none; }
+    .secao.ativa { display: block; }
+
+    /* Upload área */
+    .upload-area {
+      border: 2px dashed var(--gray-2); border-radius: var(--radius-lg);
+      padding: 48px; text-align: center; cursor: pointer;
+      transition: var(--transition); background: var(--white);
+    }
+    .upload-area:hover, .upload-area.dragover {
+      border-color: var(--gold); background: rgba(201,168,76,0.04);
+    }
+    .upload-icon { font-size: 48px; margin-bottom: 16px; display: block; }
+
+    /* Tabela preview */
+    .tabela-preview {
+      width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 16px;
+    }
+    .tabela-preview th {
+      background: var(--dark); color: var(--gold); padding: 10px 12px;
+      text-align: left; font-size: 10px; letter-spacing: 1px; text-transform: uppercase;
+      font-weight: 700;
+    }
+    .tabela-preview td {
+      padding: 10px 12px; border-bottom: 1px solid var(--gray-2);
+      color: var(--dark); font-weight: 500;
+    }
+    .tabela-preview tr:hover td { background: var(--gray-1); }
+    .tabela-preview tr:last-child td { border-bottom: none; }
+
+    /* Formulário foto */
+    .fotos-area {
+      display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-top: 12px;
+    }
+    .foto-slot {
+      aspect-ratio: 4/3; border: 2px dashed var(--gray-2);
+      border-radius: var(--radius-md); display: flex; flex-direction: column;
+      align-items: center; justify-content: center; cursor: pointer;
+      transition: var(--transition); background: var(--gray-1); font-size: 24px;
+      color: var(--gray-3); gap: 6px;
+    }
+    .foto-slot:hover { border-color: var(--gold); color: var(--gold); }
+    .foto-slot.tem-foto { border-style: solid; border-color: var(--gold); background: rgba(201,168,76,0.05); }
+    .foto-slot p { font-size: 10px; font-weight: 600; }
+
+    /* Status lista veículos */
+    .veiculo-lista-item {
+      background: var(--white); border-radius: var(--radius-md);
+      border: 1px solid var(--gray-2); padding: 14px 16px;
+      display: flex; align-items: center; gap: 14px; margin-bottom: 8px;
+      transition: var(--transition);
+    }
+    .veiculo-lista-item:hover { border-color: var(--gold); }
+    .veiculo-lista-foto {
+      width: 64px; height: 48px; border-radius: var(--radius-sm);
+      background: var(--gray-1); display: flex; align-items: center;
+      justify-content: center; font-size: 24px; flex-shrink: 0;
+    }
+    .status-veiculo {
+      font-size: 9px; font-weight: 700; padding: 3px 9px; border-radius: 20px;
+      text-transform: uppercase; letter-spacing: 0.5px;
+    }
+    .sv-disponivel { background: #E8F5E9; color: #2E7D32; }
+    .sv-vendido    { background: #FFEBEE; color: #C62828; }
+    .sv-pausado    { background: #FFF8E1; color: #F9A825; }
+  </style>
+</head>
+<body>
+
+<div class="admin-wrap">
+
+  <!-- ══ SIDEBAR ══ -->
+  <aside class="admin-sidebar">
+    <a href="home.html" class="navbar-logo">
+      <div class="navbar-logo-icon">AUTO</div>
+      <span class="navbar-logo-text" style="font-size:14px;">LOGO</span>
+    </a>
+
+    <nav class="admin-menu">
+      <p style="color:#444; font-size:9px; font-weight:700; letter-spacing:2px; text-transform:uppercase; margin:0 0 8px 14px;">GESTÃO</p>
+      <button class="admin-menu-item active" onclick="setSecao('cadastro', this)">
+        <span>➕</span> Cadastrar Veículo
+      </button>
+      <button class="admin-menu-item" onclick="setSecao('estoque', this)">
+        <span>🚗</span> Estoque
+        <span class="admin-badge">6</span>
+      </button>
+      <button class="admin-menu-item" onclick="setSecao('negociacoes-admin', this)">
+        <span>💬</span> Negociações
+        <span class="admin-badge">3</span>
+      </button>
+
+      <p style="color:#444; font-size:9px; font-weight:700; letter-spacing:2px; text-transform:uppercase; margin:16px 0 8px 14px;">SISTEMA</p>
+      <a href="index.html" class="admin-menu-item">
+        <span>🌐</span> Ver site
+      </a>
+      <button class="admin-menu-item">
+        <span>⚙️</span> Configurações
+      </button>
+      <button class="admin-menu-item" onclick="window.location.href='index.html'">
+        <span>🚪</span> Sair
+      </button>
+    </nav>
+  </aside>
+
+  <!-- ══ CONTEÚDO ══ -->
+  <main class="admin-content">
+
+    <!-- ═══ SEÇÃO: CADASTRAR ═══ -->
+    <div class="secao ativa" id="secao-cadastro">
+
+      <div class="flex-between mb-24">
+        <div>
+          <h1 style="font-size:22px; font-weight:800; letter-spacing:-0.5px; margin:0 0 4px;">Cadastrar Veículo</h1>
+          <p style="color:var(--gray-5); font-size:13px; font-weight:300;">Escolha o método de cadastro</p>
+        </div>
+      </div>
+
+      <!-- Tabs de método -->
+      <div class="metodo-tabs">
+        <div class="metodo-tab active" id="tab-formulario" onclick="setMetodo('formulario')">
+          <span class="metodo-tab-icon">📝</span>
+          <p class="metodo-tab-titulo">Formulário Manual</p>
+          <p class="metodo-tab-sub">Cadastre um veículo por vez preenchendo os campos</p>
+        </div>
+        <div class="metodo-tab" id="tab-planilha" onclick="setMetodo('planilha')">
+          <span class="metodo-tab-icon">📊</span>
+          <p class="metodo-tab-titulo">Upload de Planilha</p>
+          <p class="metodo-tab-sub">Importe vários veículos de uma vez via Excel ou CSV</p>
+        </div>
+      </div>
+
+      <!-- ── FORMULÁRIO MANUAL ── -->
+      <div id="metodo-formulario">
+        <div style="background:var(--white); border-radius:var(--radius-lg); border:1px solid var(--gray-2); overflow:hidden;">
+
+          <!-- Progresso -->
+          <div style="background:var(--dark); padding:16px 24px; display:flex; gap:8px; align-items:center;">
+            <div id="prog-1" style="display:flex; align-items:center; gap:8px; cursor:pointer;" onclick="setStep(1)">
+              <div style="width:26px; height:26px; border-radius:50%; background:var(--gold); display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:800; color:var(--dark);">1</div>
+              <span style="color:var(--gold); font-size:12px; font-weight:700;">Identificação</span>
+            </div>
+            <div style="flex:1; height:1px; background:rgba(255,255,255,0.1);"></div>
+            <div id="prog-2" style="display:flex; align-items:center; gap:8px; cursor:pointer; opacity:0.4;" onclick="setStep(2)">
+              <div style="width:26px; height:26px; border-radius:50%; background:rgba(201,168,76,0.3); display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:800; color:var(--gold);">2</div>
+              <span style="color:#aaa; font-size:12px; font-weight:700;">Especificações</span>
+            </div>
+            <div style="flex:1; height:1px; background:rgba(255,255,255,0.1);"></div>
+            <div id="prog-3" style="display:flex; align-items:center; gap:8px; cursor:pointer; opacity:0.4;" onclick="setStep(3)">
+              <div style="width:26px; height:26px; border-radius:50%; background:rgba(201,168,76,0.3); display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:800; color:var(--gold);">3</div>
+              <span style="color:#aaa; font-size:12px; font-weight:700;">Fotos e Preço</span>
+            </div>
+          </div>
+
+          <div style="padding:28px;">
+
+            <!-- STEP 1: Identificação -->
+            <div id="step-1">
+              <h3 style="font-size:15px; font-weight:700; margin:0 0 20px;">Identificação do Veículo</h3>
+              <div class="form-row-3 mb-16">
+                <div class="form-group">
+                  <label class="form-label">Marca *</label>
+                  <select class="form-input form-select" id="v-marca" onchange="carregarModelos()">
+                    <option value="">Selecione</option>
+                    <option>Toyota</option><option>Honda</option><option>Chevrolet</option>
+                    <option>Ford</option><option>Volkswagen</option><option>Fiat</option>
+                    <option>Renault</option><option>Hyundai</option><option>Nissan</option>
+                    <option>Jeep</option><option>Mitsubishi</option><option>Citroën</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Modelo *</label>
+                  <input type="text" class="form-input" id="v-modelo" placeholder="Ex: Corolla XEi" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Versão</label>
+                  <input type="text" class="form-input" id="v-versao" placeholder="Ex: 2.0 Automático" />
+                </div>
+              </div>
+              <div class="form-row mb-16">
+                <div class="form-group">
+                  <label class="form-label">Ano Fabricação *</label>
+                  <select class="form-input form-select" id="v-ano-fab">
+                    <option value="">Selecione</option>
+                    <option>2024</option><option>2023</option><option>2022</option>
+                    <option>2021</option><option>2020</option><option>2019</option>
+                    <option>2018</option><option>2017</option><option>2016</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Ano Modelo *</label>
+                  <select class="form-input form-select" id="v-ano-mod">
+                    <option value="">Selecione</option>
+                    <option>2025</option><option>2024</option><option>2023</option>
+                    <option>2022</option><option>2021</option><option>2020</option>
+                    <option>2019</option><option>2018</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-row mb-16">
+                <div class="form-group">
+                  <label class="form-label">Cor *</label>
+                  <select class="form-input form-select" id="v-cor">
+                    <option value="">Selecione</option>
+                    <option>Branco</option><option>Preto</option><option>Prata</option>
+                    <option>Cinza</option><option>Vermelho</option><option>Azul</option>
+                    <option>Verde</option><option>Amarelo</option><option>Marrom</option>
+                    <option>Bege</option><option>Laranja</option><option>Rosa</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Portas *</label>
+                  <select class="form-input form-select" id="v-portas">
+                    <option value="">Selecione</option>
+                    <option>2 portas</option><option>4 portas</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label">UF Emplacamento *</label>
+                  <select class="form-input form-select" id="v-uf">
+                    <option value="">UF</option>
+                    <option>SP</option><option>RJ</option><option>MG</option><option>GO</option>
+                    <option>PR</option><option>RS</option><option>BA</option><option>PE</option>
+                    <option>CE</option><option>DF</option><option>SC</option><option>ES</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Cidade *</label>
+                  <input type="text" class="form-input" id="v-cidade" placeholder="Ex: São Paulo" />
+                </div>
+              </div>
+              <div style="display:flex; justify-content:flex-end; margin-top:24px;">
+                <button class="btn btn-primary" onclick="setStep(2)">Próximo →</button>
+              </div>
+            </div>
+
+            <!-- STEP 2: Especificações -->
+            <div id="step-2" style="display:none;">
+              <h3 style="font-size:15px; font-weight:700; margin:0 0 20px;">Especificações Técnicas</h3>
+              <div class="form-row-3 mb-16">
+                <div class="form-group">
+                  <label class="form-label">Quilometragem *</label>
+                  <input type="text" class="form-input" id="v-km" placeholder="Ex: 45000" oninput="mascaraNum(this)" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Câmbio *</label>
+                  <select class="form-input form-select" id="v-cambio">
+                    <option value="">Selecione</option>
+                    <option>Manual</option><option>Automático</option>
+                    <option>CVT</option><option>Automatizado</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Combustível *</label>
+                  <select class="form-input form-select" id="v-combustivel">
+                    <option value="">Selecione</option>
+                    <option>Flex</option><option>Gasolina</option>
+                    <option>Etanol</option><option>Diesel</option><option>Elétrico</option><option>Híbrido</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-row mb-16">
+                <div class="form-group">
+                  <label class="form-label">Motor</label>
+                  <input type="text" class="form-input" id="v-motor" placeholder="Ex: 2.0 16V" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Tipo de veículo</label>
+                  <select class="form-input form-select" id="v-tipo">
+                    <option>Sedan</option><option>Hatch</option><option>SUV</option>
+                    <option>Pickup</option><option>Minivan</option><option>Conversível</option>
+                  </select>
+                </div>
+              </div>
+
+              <!-- Opcionais -->
+              <p class="form-label mb-12">Opcionais</p>
+              <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:20px;">
+                <label style="display:flex; align-items:center; gap:8px; cursor:pointer; font-size:12px; color:var(--gray-5); font-weight:500; background:var(--gray-1); padding:8px 12px; border-radius:var(--radius-sm); border:1px solid var(--gray-2);">
+                  <input type="checkbox" style="accent-color:var(--gold);" /> Ar-condicionado
+                </label>
+                <label style="display:flex; align-items:center; gap:8px; cursor:pointer; font-size:12px; color:var(--gray-5); font-weight:500; background:var(--gray-1); padding:8px 12px; border-radius:var(--radius-sm); border:1px solid var(--gray-2);">
+                  <input type="checkbox" style="accent-color:var(--gold);" /> Direção elétrica
+                </label>
+                <label style="display:flex; align-items:center; gap:8px; cursor:pointer; font-size:12px; color:var(--gray-5); font-weight:500; background:var(--gray-1); padding:8px 12px; border-radius:var(--radius-sm); border:1px solid var(--gray-2);">
+                  <input type="checkbox" style="accent-color:var(--gold);" /> Vidros elétricos
+                </label>
+                <label style="display:flex; align-items:center; gap:8px; cursor:pointer; font-size:12px; color:var(--gray-5); font-weight:500; background:var(--gray-1); padding:8px 12px; border-radius:var(--radius-sm); border:1px solid var(--gray-2);">
+                  <input type="checkbox" style="accent-color:var(--gold);" /> Travas elétricas
+                </label>
+                <label style="display:flex; align-items:center; gap:8px; cursor:pointer; font-size:12px; color:var(--gray-5); font-weight:500; background:var(--gray-1); padding:8px 12px; border-radius:var(--radius-sm); border:1px solid var(--gray-2);">
+                  <input type="checkbox" style="accent-color:var(--gold);" /> Airbag duplo
+                </label>
+                <label style="display:flex; align-items:center; gap:8px; cursor:pointer; font-size:12px; color:var(--gray-5); font-weight:500; background:var(--gray-1); padding:8px 12px; border-radius:var(--radius-sm); border:1px solid var(--gray-2);">
+                  <input type="checkbox" style="accent-color:var(--gold);" /> ABS
+                </label>
+                <label style="display:flex; align-items:center; gap:8px; cursor:pointer; font-size:12px; color:var(--gray-5); font-weight:500; background:var(--gray-1); padding:8px 12px; border-radius:var(--radius-sm); border:1px solid var(--gray-2);">
+                  <input type="checkbox" style="accent-color:var(--gold);" /> Sensor traseiro
+                </label>
+                <label style="display:flex; align-items:center; gap:8px; cursor:pointer; font-size:12px; color:var(--gray-5); font-weight:500; background:var(--gray-1); padding:8px 12px; border-radius:var(--radius-sm); border:1px solid var(--gray-2);">
+                  <input type="checkbox" style="accent-color:var(--gold);" /> Central multimídia
+                </label>
+                <label style="display:flex; align-items:center; gap:8px; cursor:pointer; font-size:12px; color:var(--gray-5); font-weight:500; background:var(--gray-1); padding:8px 12px; border-radius:var(--radius-sm); border:1px solid var(--gray-2);">
+                  <input type="checkbox" style="accent-color:var(--gold);" /> Câmera de ré
+                </label>
+              </div>
+
+              <!-- Descrição -->
+              <div class="form-group">
+                <label class="form-label">Descrição</label>
+                <textarea class="form-input" id="v-descricao" rows="4" placeholder="Descreva o estado do veículo, histórico, diferenciais..." style="resize:vertical;"></textarea>
+              </div>
+
+              <div style="display:flex; justify-content:space-between; margin-top:24px;">
+                <button class="btn btn-ghost" onclick="setStep(1)">← Voltar</button>
+                <button class="btn btn-primary" onclick="setStep(3)">Próximo →</button>
+              </div>
+            </div>
+
+            <!-- STEP 3: Fotos e Preço -->
+            <div id="step-3" style="display:none;">
+              <h3 style="font-size:15px; font-weight:700; margin:0 0 20px;">Fotos e Precificação</h3>
+
+              <!-- Fotos -->
+              <p class="form-label mb-8">Fotos do veículo (mín. 3, máx. 10)</p>
+              <div class="fotos-area" id="fotos-area">
+                <div class="foto-slot tem-foto" onclick="simularFoto(this)"><span>🚗</span><p>Principal</p></div>
+                <div class="foto-slot tem-foto" onclick="simularFoto(this)"><span>🚗</span><p>Lateral</p></div>
+                <div class="foto-slot tem-foto" onclick="simularFoto(this)"><span>🚗</span><p>Traseira</p></div>
+                <div class="foto-slot" onclick="simularFoto(this)"><span>+</span><p>Adicionar</p></div>
+                <div class="foto-slot" onclick="simularFoto(this)"><span>+</span><p>Adicionar</p></div>
+              </div>
+              <p style="color:var(--gray-4); font-size:11px; margin-top:8px;">Clique para adicionar fotos. A primeira imagem será a foto principal.</p>
+
+              <!-- Preço -->
+              <div class="form-row mt-24 mb-16">
+                <div class="form-group">
+                  <label class="form-label">Preço de venda (R$) *</label>
+                  <input type="text" class="form-input" id="v-preco" placeholder="0,00" oninput="mascaraPreco(this)" style="font-size:16px; font-weight:700;" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Preço tabela FIPE (R$)</label>
+                  <input type="text" class="form-input" id="v-fipe" placeholder="0,00" oninput="mascaraPreco(this)" />
+                </div>
+              </div>
+
+              <!-- WhatsApp e data de encerramento -->
+              <div class="form-row mb-16">
+                <div class="form-group">
+                  <label class="form-label">WhatsApp de contato *</label>
+                  <input type="text" class="form-input" id="v-whatsapp" placeholder="(00) 00000-0000" oninput="mascaraTel(this)" maxlength="15" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Data de encerramento</label>
+                  <input type="date" class="form-input" id="v-encerramento" />
+                </div>
+              </div>
+
+              <!-- Laudo cautelar -->
+              <div class="form-group mb-16">
+                <label class="form-label">Laudo Cautelar</label>
+                <select class="form-input form-select" id="v-laudo">
+                  <option value="">Sem laudo</option>
+                  <option>Aprovado</option>
+                  <option>Aprovado com restrição</option>
+                </select>
+              </div>
+
+              <!-- Preview do desconto -->
+              <div id="preview-desconto" style="display:none; background:rgba(201,168,76,0.08); border:1px solid rgba(201,168,76,0.3); border-radius:var(--radius-md); padding:14px 16px; margin-bottom:20px;">
+                <p style="font-size:12px; color:var(--gray-5); margin:0 0 4px;">Preview do desconto FIPE:</p>
+                <p id="texto-desconto" style="font-size:16px; font-weight:800; color:var(--gold); margin:0;"></p>
+              </div>
+
+              <div style="display:flex; justify-content:space-between; margin-top:24px;">
+                <button class="btn btn-ghost" onclick="setStep(2)">← Voltar</button>
+                <button class="btn btn-primary btn-lg" onclick="salvarVeiculo()">✓ Publicar Veículo</button>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- ── UPLOAD PLANILHA ── -->
+      <div id="metodo-planilha" style="display:none;">
+        <div style="background:var(--white); border-radius:var(--radius-lg); border:1px solid var(--gray-2); padding:28px;">
+
+          <!-- Instruções -->
+          <div style="background:rgba(201,168,76,0.06); border:1px solid rgba(201,168,76,0.2); border-radius:var(--radius-md); padding:16px 20px; margin-bottom:24px;">
+            <p style="color:var(--dark); font-weight:700; font-size:13px; margin:0 0 8px;">📋 Como usar a planilha:</p>
+            <ol style="color:var(--gray-5); font-size:12px; padding-left:18px; margin:0; line-height:2;">
+              <li>Baixe o modelo de planilha abaixo</li>
+              <li>Preencha as informações dos veículos (uma linha por veículo)</li>
+              <li>Salve como <strong>.xlsx</strong> ou <strong>.csv</strong></li>
+              <li>Faça o upload aqui</li>
+            </ol>
+          </div>
+
+          <button class="btn btn-outline btn-sm mb-24" onclick="baixarModelo()">
+            📥 Baixar modelo de planilha (.xlsx)
+          </button>
+
+          <!-- Área de upload -->
+          <div class="upload-area" id="upload-area"
+            ondragover="dragOver(event)" ondragleave="dragLeave(event)" ondrop="dropArquivo(event)"
+            onclick="document.getElementById('input-arquivo').click()">
+            <span class="upload-icon">📊</span>
+            <p style="font-size:16px; font-weight:700; color:var(--dark); margin:0 0 8px;">
+              Arraste sua planilha aqui
+            </p>
+            <p style="color:var(--gray-5); font-size:13px; margin:0 0 16px;">
+              ou clique para selecionar o arquivo
+            </p>
+            <span class="badge badge-gray" style="font-size:11px; padding:5px 12px;">.xlsx · .csv</span>
+          </div>
+          <input type="file" id="input-arquivo" accept=".xlsx,.csv" style="display:none;" onchange="processarArquivo(this)" />
+
+          <!-- Preview da planilha -->
+          <div id="preview-planilha" style="display:none; margin-top:24px;">
+            <div class="flex-between mb-12">
+              <p style="font-weight:700; font-size:13px; margin:0;">
+                ✅ <span id="qtd-veiculos">0</span> veículos encontrados
+              </p>
+              <button class="btn btn-ghost btn-sm" onclick="limparUpload()">✕ Remover</button>
+            </div>
+            <div style="overflow-x:auto; border-radius:var(--radius-md); border:1px solid var(--gray-2);">
+              <table class="tabela-preview" id="tabela-preview">
+                <thead>
+                  <tr>
+                    <th>#</th><th>Marca</th><th>Modelo</th><th>Ano</th>
+                    <th>KM</th><th>Preço</th><th>Cidade</th><th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="tabela-body"></tbody>
+              </table>
+            </div>
+            <div style="display:flex; justify-content:flex-end; margin-top:20px; gap:10px;">
+              <button class="btn btn-ghost" onclick="limparUpload()">Cancelar</button>
+              <button class="btn btn-primary btn-lg" onclick="importarPlanilha()">
+                📤 Importar <span id="qtd-btn">0</span> veículos
+              </button>
+            </div>
+          </div>
+
+          <!-- Colunas esperadas -->
+          <div style="margin-top:24px; border-top:1px solid var(--gray-2); padding-top:20px;">
+            <p class="uppercase mb-12">Colunas da planilha</p>
+            <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:8px;">
+              <div style="background:var(--gray-1); border-radius:var(--radius-sm); padding:8px 12px; display:flex; align-items:center; gap:8px;">
+                <span style="color:var(--gold); font-weight:800; font-size:14px;">*</span>
+                <span style="font-size:11px; font-weight:600;">marca</span>
+              </div>
+              <div style="background:var(--gray-1); border-radius:var(--radius-sm); padding:8px 12px; display:flex; align-items:center; gap:8px;">
+                <span style="color:var(--gold); font-weight:800; font-size:14px;">*</span>
+                <span style="font-size:11px; font-weight:600;">modelo</span>
+              </div>
+              <div style="background:var(--gray-1); border-radius:var(--radius-sm); padding:8px 12px; display:flex; align-items:center; gap:8px;">
+                <span style="color:var(--gold); font-weight:800; font-size:14px;">*</span>
+                <span style="font-size:11px; font-weight:600;">ano_fabricacao</span>
+              </div>
+              <div style="background:var(--gray-1); border-radius:var(--radius-sm); padding:8px 12px; display:flex; align-items:center; gap:8px;">
+                <span style="color:var(--gold); font-weight:800; font-size:14px;">*</span>
+                <span style="font-size:11px; font-weight:600;">ano_modelo</span>
+              </div>
+              <div style="background:var(--gray-1); border-radius:var(--radius-sm); padding:8px 12px; display:flex; align-items:center; gap:8px;">
+                <span style="color:var(--gold); font-weight:800; font-size:14px;">*</span>
+                <span style="font-size:11px; font-weight:600;">preco</span>
+              </div>
+              <div style="background:var(--gray-1); border-radius:var(--radius-sm); padding:8px 12px; display:flex; align-items:center; gap:8px;">
+                <span style="color:var(--gold); font-weight:800; font-size:14px;">*</span>
+                <span style="font-size:11px; font-weight:600;">km</span>
+              </div>
+              <div style="background:var(--gray-1); border-radius:var(--radius-sm); padding:8px 12px;">
+                <span style="font-size:11px; font-weight:600; color:var(--gray-5);">cambio</span>
+              </div>
+              <div style="background:var(--gray-1); border-radius:var(--radius-sm); padding:8px 12px;">
+                <span style="font-size:11px; font-weight:600; color:var(--gray-5);">combustivel</span>
+              </div>
+              <div style="background:var(--gray-1); border-radius:var(--radius-sm); padding:8px 12px;">
+                <span style="font-size:11px; font-weight:600; color:var(--gray-5);">cor</span>
+              </div>
+              <div style="background:var(--gray-1); border-radius:var(--radius-sm); padding:8px 12px;">
+                <span style="font-size:11px; font-weight:600; color:var(--gray-5);">cidade</span>
+              </div>
+              <div style="background:var(--gray-1); border-radius:var(--radius-sm); padding:8px 12px;">
+                <span style="font-size:11px; font-weight:600; color:var(--gray-5);">whatsapp</span>
+              </div>
+              <div style="background:var(--gray-1); border-radius:var(--radius-sm); padding:8px 12px;">
+                <span style="font-size:11px; font-weight:600; color:var(--gray-5);">descricao</span>
+              </div>
+            </div>
+            <p style="color:var(--gray-4); font-size:11px; margin-top:10px;"><span style="color:var(--gold); font-weight:800;">*</span> Campos obrigatórios</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ SEÇÃO: ESTOQUE ═══ -->
+    <div class="secao" id="secao-estoque">
+      <div class="flex-between mb-24">
+        <div>
+          <h1 style="font-size:22px; font-weight:800; letter-spacing:-0.5px; margin:0 0 4px;">Estoque</h1>
+          <p style="color:var(--gray-5); font-size:13px; font-weight:300;">Gerencie os veículos cadastrados</p>
+        </div>
+        <button class="btn btn-primary" onclick="setSecao('cadastro', document.querySelector('.admin-menu-item'))">➕ Novo Veículo</button>
+      </div>
+
+      <!-- Barra de busca -->
+      <div style="background:var(--white); border-radius:var(--radius-md); border:1px solid var(--gray-2); padding:12px 16px; display:flex; gap:10px; align-items:center; margin-bottom:16px;">
+        <span style="color:#aaa;">🔍</span>
+        <input type="text" placeholder="Buscar por marca, modelo ou código..." style="border:none; outline:none; font-size:13px; font-family:var(--font); width:100%;" />
+        <select class="form-input form-select" style="width:auto; font-size:12px;">
+          <option>Todos os status</option>
+          <option>Disponível</option>
+          <option>Vendido</option>
+          <option>Pausado</option>
+        </select>
+      </div>
+
+      <!-- Lista de veículos -->
+      <div id="lista-estoque"></div>
+    </div>
+
+    <!-- ═══ SEÇÃO: NEGOCIAÇÕES ADMIN ═══ -->
+    <div class="secao" id="secao-negociacoes-admin">
+      <h1 style="font-size:22px; font-weight:800; letter-spacing:-0.5px; margin:0 0 24px;">Negociações</h1>
+      <div style="background:var(--white); border-radius:var(--radius-lg); padding:40px; text-align:center; border:1px solid var(--gray-2);">
+        <span style="font-size:48px; display:block; margin-bottom:16px;">💬</span>
+        <p style="font-size:16px; font-weight:700; color:var(--dark); margin:0 0 8px;">Gestão de Negociações</p>
+        <p style="color:var(--gray-5); font-size:13px; margin:0 0 20px;">Esta seção será integrada com o Supabase em breve.</p>
+        <a href="negociacoes.html" class="btn btn-outline btn-sm">Ver negociações do site →</a>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script>
+  let stepAtual = 1;
+  let metodoAtual = 'formulario';
+
+  // Seções do sidebar
+  function setSecao(id, btn) {
+    document.querySelectorAll('.secao').forEach(s => s.classList.remove('ativa'));
+    document.querySelectorAll('.admin-menu-item').forEach(b => b.classList.remove('active'));
+    document.getElementById('secao-' + id).classList.add('ativa');
+    if (btn) btn.classList.add('active');
+    if (id === 'estoque') renderEstoque();
+  }
+
+  // Método de cadastro
+  function setMetodo(m) {
+    metodoAtual = m;
+    document.querySelectorAll('.metodo-tab').forEach(t => t.classList.remove('active'));
+    document.getElementById('tab-' + m).classList.add('active');
+    document.getElementById('metodo-formulario').style.display = m === 'formulario' ? 'block' : 'none';
+    document.getElementById('metodo-planilha').style.display = m === 'planilha' ? 'block' : 'none';
+  }
+
+  // Steps do formulário
+  function setStep(n) {
+    stepAtual = n;
+    [1, 2, 3].forEach(i => {
+      document.getElementById('step-' + i).style.display = i === n ? 'block' : 'none';
+      const prog = document.getElementById('prog-' + i);
+      prog.style.opacity = i <= n ? '1' : '0.4';
+      const dot = prog.querySelector('div');
+      dot.style.background = i <= n ? 'var(--gold)' : 'rgba(201,168,76,0.3)';
+      const label = prog.querySelector('span');
+      label.style.color = i <= n ? 'var(--gold)' : '#aaa';
+    });
+    if (n === 3) calcularDesconto();
+  }
+
+  // Calcular desconto FIPE
+  function calcularDesconto() {
+    const preco = parseFloat(document.getElementById('v-preco')?.value?.replace(/\./g, '').replace(',', '.')) || 0;
+    const fipe  = parseFloat(document.getElementById('v-fipe')?.value?.replace(/\./g, '').replace(',', '.')) || 0;
+    if (preco && fipe && fipe > preco) {
+      const pct = Math.round((1 - preco / fipe) * 100);
+      document.getElementById('preview-desconto').style.display = 'block';
+      document.getElementById('texto-desconto').textContent = `-${pct}% abaixo da tabela FIPE`;
+    }
+  }
+
+  // Salvar veículo
+  function salvarVeiculo() {
+    const preco = document.getElementById('v-preco').value;
+    if (!preco) { alert('Informe o preço do veículo.'); return; }
+    alert('✅ Veículo publicado com sucesso!\n\nAguarde a integração com o banco de dados para que apareça no site.');
+    setStep(1);
+  }
+
+  // Máscaras
+  function mascaraNum(input) {
+    input.value = input.value.replace(/\D/g, '').replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  }
+  function mascaraPreco(input) {
+    let v = input.value.replace(/\D/g, '');
+    v = (parseInt(v || '0') / 100).toFixed(2);
+    v = v.replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    input.value = v === '0,00' ? '' : v;
+    calcularDesconto();
+  }
+  function mascaraTel(input) {
+    let v = input.value.replace(/\D/g, '').slice(0, 11);
+    v = v.replace(/(\d{2})(\d)/, '($1) $2');
+    v = v.replace(/(\d{5})(\d{1,4})$/, '$1-$2');
+    input.value = v;
+  }
+
+  // Upload planilha
+  function dragOver(e) { e.preventDefault(); document.getElementById('upload-area').classList.add('dragover'); }
+  function dragLeave(e) { document.getElementById('upload-area').classList.remove('dragover'); }
+  function dropArquivo(e) {
+    e.preventDefault();
+    dragLeave(e);
+    const file = e.dataTransfer.files[0];
+    if (file) processarArquivoFile(file);
+  }
+  function processarArquivo(input) {
+    if (input.files[0]) processarArquivoFile(input.files[0]);
+  }
+  function processarArquivoFile(file) {
+    // Simulação de leitura (integração real virá com SheetJS)
+    const dadosMock = [
+      { marca:'Toyota', modelo:'Corolla XEi', ano:'2022/2023', km:'38.000', preco:'R$ 142.900', cidade:'São Paulo - SP' },
+      { marca:'Honda',  modelo:'Civic Touring', ano:'2023/2023', km:'12.000', preco:'R$ 168.500', cidade:'Curitiba - PR' },
+      { marca:'Fiat',   modelo:'Pulse Impetus', ano:'2023/2024', km:'8.000',  preco:'R$ 98.700',  cidade:'Goiânia - GO' },
+    ];
+    const tbody = document.getElementById('tabela-body');
+    tbody.innerHTML = '';
+    dadosMock.forEach((row, i) => {
+      tbody.innerHTML += `<tr>
+        <td style="color:var(--gray-4);">${i+1}</td>
+        <td style="font-weight:600;">${row.marca}</td>
+        <td>${row.modelo}</td>
+        <td>${row.ano}</td>
+        <td>${row.km} km</td>
+        <td style="color:var(--gold); font-weight:700;">${row.preco}</td>
+        <td>${row.cidade}</td>
+        <td><span class="badge badge-green">✓ OK</span></td>
+      </tr>`;
+    });
+    document.getElementById('qtd-veiculos').textContent = dadosMock.length;
+    document.getElementById('qtd-btn').textContent = dadosMock.length;
+    document.getElementById('preview-planilha').style.display = 'block';
+    document.getElementById('upload-area').style.display = 'none';
+  }
+  function limparUpload() {
+    document.getElementById('preview-planilha').style.display = 'none';
+    document.getElementById('upload-area').style.display = 'block';
+    document.getElementById('input-arquivo').value = '';
+  }
+  function importarPlanilha() {
+    alert('✅ Veículos importados com sucesso!\n\nAguarde a integração com o banco de dados.');
+    limparUpload();
+  }
+  function baixarModelo() {
+    alert('Em breve o modelo de planilha estará disponível para download.\n\nColunas: marca, modelo, ano_fabricacao, ano_modelo, preco, km, cambio, combustivel, cor, cidade, whatsapp, descricao');
+  }
+
+  function simularFoto(el) {
+    el.classList.toggle('tem-foto');
+    el.querySelector('span').textContent = el.classList.contains('tem-foto') ? '🚗' : '+';
+    el.querySelector('p').textContent = el.classList.contains('tem-foto') ? 'Foto' : 'Adicionar';
+  }
+
+  // Renderizar estoque
+  const estoqueData = [
+    { codigo:'DIR6201', marca:'Toyota', modelo:'Corolla XEi 2.0', ano:'2022/2023', km:'38.000 km', preco:'R$ 142.900', status:'disponivel' },
+    { codigo:'DIR6315', marca:'Honda',  modelo:'Civic Touring 1.5T', ano:'2023/2023', km:'12.000 km', preco:'R$ 168.500', status:'disponivel' },
+    { codigo:'DIR6089', marca:'Volkswagen', modelo:'T-Cross Highline', ano:'2022/2022', km:'55.000 km', preco:'R$ 118.900', status:'pausado' },
+    { codigo:'DIR6422', marca:'Fiat',   modelo:'Pulse Impetus 1.0T', ano:'2023/2024', km:'8.000 km', preco:'R$ 98.700', status:'disponivel' },
+    { codigo:'DIR6188', marca:'Chevrolet', modelo:'Onix Plus Premier', ano:'2022/2023', km:'42.000 km', preco:'R$ 89.900', status:'vendido' },
+    { codigo:'DIR6147', marca:'Renault', modelo:'Logan Zen Flex 1.0', ano:'2023/2024', km:'160.402 km', preco:'R$ 45.900', status:'disponivel' },
+  ];
+  function renderEstoque() {
+    const el = document.getElementById('lista-estoque');
+    const statusLabel = { disponivel:'Disponível', vendido:'Vendido', pausado:'Pausado' };
+    el.innerHTML = estoqueData.map(v => `
+      <div class="veiculo-lista-item">
+        <div class="veiculo-lista-foto">🚗</div>
+        <div style="flex:1;">
+          <p style="color:var(--gray-4); font-size:9px; font-weight:700; letter-spacing:2px; text-transform:uppercase; margin:0 0 2px;">#${v.codigo}</p>
+          <p style="font-size:14px; font-weight:700; color:var(--dark); margin:0;">${v.marca} ${v.modelo}</p>
+          <p style="color:var(--gray-5); font-size:11px; margin:4px 0 0;">${v.ano} · ${v.km}</p>
+        </div>
+        <span style="color:var(--gold); font-size:16px; font-weight:800; margin-right:16px;">${v.preco}</span>
+        <span class="status-veiculo sv-${v.status}">${statusLabel[v.status]}</span>
+        <div style="display:flex; gap:6px; margin-left:12px;">
+          <button class="btn btn-ghost btn-sm" onclick="alert('Editar ${v.modelo}')">✏️ Editar</button>
+          <button class="btn btn-ghost btn-sm" onclick="alert('${v.status === 'pausado' ? 'Ativar' : 'Pausar'} ${v.modelo}')">
+            ${v.status === 'pausado' ? '▶ Ativar' : '⏸ Pausar'}
+          </button>
+        </div>
+      </div>`).join('');
+  }
+
+  // Inicializar
+  setStep(1);
+</script>
+
+</body>
+</html>

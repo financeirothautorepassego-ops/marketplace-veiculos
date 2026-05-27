@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Negociações — Marketplace de Veículos</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    .neg-wrap { display: grid; grid-template-columns: 1fr 360px; gap: 24px; padding: 28px 0 48px; }
+    .neg-wrap.sem-detalhe { grid-template-columns: 1fr; }
+
+    .neg-card {
+      background: var(--white); border-radius: var(--radius-lg);
+      border: 1.5px solid var(--gray-2); padding: 18px 20px;
+      cursor: pointer; transition: var(--transition);
+      margin-bottom: 12px; display: flex; align-items: center; gap: 16px;
+    }
+    .neg-card:hover { border-color: var(--gold); box-shadow: var(--shadow-sm); }
+    .neg-card.ativo { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(201,168,76,0.13); }
+    .neg-foto {
+      width: 72px; height: 54px; border-radius: var(--radius-md);
+      background: var(--gray-1); display: flex; align-items: center;
+      justify-content: center; font-size: 28px; flex-shrink: 0;
+    }
+    .neg-info { flex: 1; min-width: 0; }
+    .neg-meta { display: flex; align-items: center; gap: 16px; margin-top: 6px; flex-wrap: wrap; }
+    .neg-toggle { color: var(--gold); font-size: 12px; white-space: nowrap; }
+
+    /* Painel detalhe */
+    .painel { background: var(--white); border-radius: var(--radius-lg); border: 1px solid var(--gray-2); overflow: hidden; position: sticky; top: 80px; }
+    .painel-header { background: var(--dark); padding: 20px; }
+    .painel-body { padding: 20px; }
+
+    .tabs-pg { display: flex; gap: 8px; margin-bottom: 24px; }
+    .tab-pg {
+      padding: 8px 16px; border-radius: var(--radius-md); border: none; cursor: pointer;
+      font-size: 12px; font-weight: 700; font-family: var(--font);
+      transition: var(--transition); display: flex; align-items: center; gap: 6px;
+    }
+    .tab-pg.active { background: var(--gold); color: var(--dark); }
+    .tab-pg:not(.active) { background: var(--gray-1); color: var(--gray-5); }
+    .tab-count {
+      background: var(--dark); color: var(--gold);
+      border-radius: 20px; padding: 1px 7px; font-size: 10px; font-weight: 800;
+    }
+    .tab-pg:not(.active) .tab-count { background: var(--gray-2); color: var(--gray-5); }
+  </style>
+</head>
+<body>
+
+  <!-- ══ NAVBAR ══ -->
+  <nav class="navbar">
+    <div class="container">
+      <a href="home.html" class="navbar-logo">
+        <div class="navbar-logo-icon">AUTO</div>
+        <span class="navbar-logo-text">LOGO</span>
+      </a>
+      <div class="navbar-menu">
+        <a href="home.html">Início</a>
+        <a href="veiculos.html">Comprar</a>
+        <a href="negociacoes.html" class="active">Negociações</a>
+        <a href="compras.html">Compras Realizadas</a>
+        <a href="#">Parceiros</a>
+      </div>
+      <div class="navbar-actions">
+        <button class="icon-btn">🔍</button>
+        <button class="icon-btn">🔔</button>
+        <button class="icon-btn">♡</button>
+        <div class="navbar-user">
+          <div class="navbar-avatar">T</div>
+          <div><p class="navbar-user-name">Thalis</p><p class="navbar-user-empresa">TH Auto Repasse</p></div>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ══ BREADCRUMB ══ -->
+  <div class="breadcrumb">
+    <div class="container">
+      <ul class="breadcrumb-list">
+        <li><a href="home.html">Início</a></li>
+        <li class="sep">›</li>
+        <li class="current" id="breadcrumb-atual">Negociações</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="container">
+
+    <!-- Título e tabs -->
+    <div class="flex-between" style="padding-top:28px; margin-bottom:24px;">
+      <h1 style="font-size:22px; font-weight:800; letter-spacing:-0.5px;" id="titulo-pag">Negociações</h1>
+      <div class="tabs-pg">
+        <button class="tab-pg active" onclick="setPagina('neg', this)">
+          Negociações <span class="tab-count">5</span>
+        </button>
+        <button class="tab-pg" onclick="setPagina('compras', this)">
+          Compras Realizadas <span class="tab-count">2</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Filtros -->
+    <div style="background:var(--white); border-radius:var(--radius-lg); padding:20px; border:1px solid var(--gray-2); margin-bottom:20px;">
+      <p class="uppercase mb-16">Filtrar resultados</p>
+      <div class="form-row-3 mb-16">
+        <div class="form-group">
+          <label class="form-label">Código do anúncio</label>
+          <div style="position:relative;">
+            <span style="position:absolute; left:10px; top:50%; transform:translateY(-50%); color:#aaa; font-size:13px;">🔍</span>
+            <input type="text" class="form-input" id="filtro-codigo" placeholder="Pesquise o código" style="padding-left:32px;" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" id="label-data">Envio da negociação</label>
+          <input type="date" class="form-input" id="filtro-data" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Tipo de negociação</label>
+          <select class="form-input form-select" id="filtro-tipo">
+            <option value="">Selecione</option>
+            <option>Venda direta</option>
+            <option>Evento</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" id="label-status">Status da negociação</label>
+          <select class="form-input form-select" id="filtro-status">
+            <option value="">Selecione</option>
+            <option>Aguardando</option>
+            <option>Aceita</option>
+            <option>Recusada</option>
+            <option>Pagamento Pendente</option>
+            <option>Pago</option>
+            <option>Retirado</option>
+          </select>
+        </div>
+        <div class="form-group" id="filtro-pagamento-wrap">
+          <label class="form-label">Status do pagamento</label>
+          <select class="form-input form-select">
+            <option value="">Selecione</option>
+            <option>Pendente</option>
+            <option>Pago</option>
+          </select>
+        </div>
+      </div>
+      <div style="display:flex; justify-content:flex-end; gap:10px;">
+        <button class="btn btn-ghost btn-sm" onclick="limparFiltros()">Limpar</button>
+        <button class="btn btn-primary btn-sm" onclick="filtrar()">Filtrar</button>
+      </div>
+    </div>
+
+    <!-- Grid com painel -->
+    <div class="neg-wrap" id="neg-wrap">
+
+      <!-- Lista -->
+      <div>
+        <div id="lista-items"></div>
+
+        <!-- Paginação -->
+        <div class="paginacao">
+          <select class="form-input" style="width:auto; font-size:12px;">
+            <option>10 por página</option>
+            <option>20 por página</option>
+          </select>
+          <div class="paginacao-btns">
+            <span style="color:var(--gray-5); font-size:12px; margin-right:8px;" id="total-info">5 resultados</span>
+            <button class="paginacao-btn">‹</button>
+            <button class="paginacao-btn active">1</button>
+            <button class="paginacao-btn">2</button>
+            <button class="paginacao-btn">›</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Painel detalhe (oculto por padrão) -->
+      <div id="painel-detalhe" style="display:none;">
+        <div class="painel">
+          <div class="painel-header">
+            <div class="flex-between">
+              <div>
+                <p class="uppercase text-gold mb-4" id="painel-codigo">#DIR6147</p>
+                <p style="color:var(--white); font-weight:700; font-size:14px;" id="painel-veiculo">Renault Logan</p>
+              </div>
+              <button onclick="fecharPainel()" style="background:rgba(255,255,255,0.1); border:none; color:var(--white); border-radius:50%; width:28px; height:28px; cursor:pointer; font-size:14px;">✕</button>
+            </div>
+          </div>
+          <div class="painel-body">
+            <div style="height:120px; background:var(--gray-1); border-radius:var(--radius-md); display:flex; align-items:center; justify-content:center; font-size:50px; margin-bottom:16px;">🚗</div>
+            <div style="text-align:center; margin-bottom:16px;">
+              <span class="status" id="painel-status">Aguardando</span>
+            </div>
+            <div id="painel-dados" style="margin-bottom:20px;"></div>
+
+            <!-- Timeline -->
+            <p class="uppercase mb-12">Timeline</p>
+            <div class="timeline" id="painel-timeline"></div>
+
+            <!-- Ações -->
+            <div style="display:flex; flex-direction:column; gap:8px; margin-top:16px;" id="painel-acoes"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <a href="https://wa.me/5500000000000" target="_blank" class="whatsapp-float">💬</a>
+
+  <script>
+    const negociacoes = [
+      { id:1, codigo:'#DIR6147', veiculo:'Renault Logan Zen Flex 1.0', proposta:'R$ 42.000', vendedor:'LW Tecnologia', data:'15/05/2026', status:'Aguardando', statusClass:'status-aguardando', timeline:['Proposta enviada','Aguardando resposta'] },
+      { id:2, codigo:'#DIR6201', veiculo:'Toyota Corolla XEi 2.0',    proposta:'R$ 138.000', vendedor:'Auto Prime SP',  data:'10/05/2026', status:'Aceita',     statusClass:'status-aceita',     timeline:['Proposta enviada','Proposta aceita'] },
+      { id:3, codigo:'#DIR6089', veiculo:'Volkswagen Gol 1.0',         proposta:'R$ 38.500',  vendedor:'Mega Motors',   data:'05/05/2026', status:'Recusada',   statusClass:'status-recusada',   timeline:['Proposta enviada','Proposta recusada'] },
+      { id:4, codigo:'#DIR6315', veiculo:'Honda Civic Touring 1.5T',   proposta:'R$ 160.000', vendedor:'Car Center',    data:'01/05/2026', status:'Pagamento Pendente', statusClass:'status-pendente', timeline:['Proposta enviada','Aceita','Aguardando pagamento'] },
+      { id:5, codigo:'#DIR6422', veiculo:'Fiat Pulse Impetus 1.0T',    proposta:'R$ 95.000',  vendedor:'LW Tecnologia', data:'28/04/2026', status:'Pago',       statusClass:'status-pago',       timeline:['Proposta enviada','Aceita','Pagamento confirmado'] },
+    ];
+
+    const compras = [
+      { id:6, codigo:'#DIR5901', veiculo:'Chevrolet Onix Plus Premier', valor:'R$ 89.900', vendedor:'Auto Prime SP', data:'20/04/2026', status:'Retirado',           statusClass:'status-retirado', timeline:['Proposta aceita','Pagamento realizado','Veículo retirado'] },
+      { id:7, codigo:'#DIR5788', veiculo:'Toyota Hilux SR 2.8',         valor:'R$ 198.000', vendedor:'Mega Motors',  data:'10/04/2026', status:'Aguardando retirada', statusClass:'status-pendente', timeline:['Proposta aceita','Pagamento realizado','Aguardando retirada'] },
+    ];
+
+    let paginaAtual = 'neg';
+    let itemAtivo = null;
+
+    function setPagina(pg, btn) {
+      paginaAtual = pg;
+      document.querySelectorAll('.tab-pg').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      fecharPainel();
+
+      if (pg === 'neg') {
+        document.getElementById('titulo-pag').textContent = 'Negociações';
+        document.getElementById('breadcrumb-atual').textContent = 'Negociações';
+        document.getElementById('label-data').textContent = 'Envio da negociação';
+        document.getElementById('label-status').textContent = 'Status da negociação';
+        document.getElementById('filtro-pagamento-wrap').style.display = 'block';
+        document.getElementById('total-info').textContent = negociacoes.length + ' resultados';
+        renderLista(negociacoes, false);
+      } else {
+        document.getElementById('titulo-pag').textContent = 'Compras Realizadas';
+        document.getElementById('breadcrumb-atual').textContent = 'Compras Realizadas';
+        document.getElementById('label-data').textContent = 'Data do pagamento';
+        document.getElementById('label-status').textContent = 'Status da retirada';
+        document.getElementById('filtro-pagamento-wrap').style.display = 'none';
+        document.getElementById('total-info').textContent = compras.length + ' resultados';
+        renderLista(compras, true);
+      }
+    }
+
+    function renderLista(lista, isCompra) {
+      const el = document.getElementById('lista-items');
+      el.innerHTML = '';
+      lista.forEach(item => {
+        const valor = isCompra ? item.valor : item.proposta;
+        const div = document.createElement('div');
+        div.className = 'neg-card' + (itemAtivo === item.id ? ' ativo' : '');
+        div.onclick = () => abrirPainel(item, isCompra);
+        div.innerHTML = `
+          <div class="neg-foto">🚗</div>
+          <div class="neg-info">
+            <div class="flex-between">
+              <div>
+                <p style="color:var(--gray-5); font-size:9px; font-weight:700; letter-spacing:2px; text-transform:uppercase; margin:0 0 2px;">${item.codigo} · ${item.vendedor}</p>
+                <p style="font-size:14px; font-weight:700; color:var(--dark); margin:0; letter-spacing:-0.3px;">${item.veiculo}</p>
+              </div>
+              <span class="status ${item.statusClass}">${item.status}</span>
+            </div>
+            <div class="neg-meta">
+              <span style="color:var(--gold); font-weight:800; font-size:14px;">💰 ${valor}</span>
+              <span style="color:var(--gray-5); font-size:11px;">📅 ${item.data}</span>
+              <span class="neg-toggle" style="margin-left:auto;">${itemAtivo === item.id ? '▲ Fechar' : '▼ Detalhes'}</span>
+            </div>
+          </div>`;
+        el.appendChild(div);
+      });
+    }
+
+    function abrirPainel(item, isCompra) {
+      itemAtivo = item.id;
+      const valor = isCompra ? item.valor : item.proposta;
+
+      document.getElementById('painel-codigo').textContent = item.codigo;
+      document.getElementById('painel-veiculo').textContent = item.veiculo;
+
+      const statusEl = document.getElementById('painel-status');
+      statusEl.textContent = item.status;
+      statusEl.className = 'status ' + item.statusClass;
+
+      // Dados
+      document.getElementById('painel-dados').innerHTML = [
+        ['Código', item.codigo],
+        ['Vendedor', item.vendedor],
+        [isCompra ? 'Valor pago' : 'Proposta enviada', valor],
+        [isCompra ? 'Data do pagamento' : 'Data do envio', item.data],
+      ].map(([l, v]) => `
+        <div class="detalhe-row mb-8">
+          <span class="detalhe-row-label">${l}</span>
+          <span class="detalhe-row-value ${l.includes('Proposta') || l.includes('Valor') ? 'gold' : ''}">${v}</span>
+        </div>`).join('');
+
+      // Timeline
+      document.getElementById('painel-timeline').innerHTML = item.timeline.map((ev, i, arr) => `
+        <div class="timeline-item">
+          <div class="timeline-dot-wrap">
+            <div class="timeline-dot ${i === arr.length - 1 ? 'active' : 'done'}">${i === arr.length - 1 ? '●' : '✓'}</div>
+            ${i < arr.length - 1 ? '<div class="timeline-line"></div>' : ''}
+          </div>
+          <div class="timeline-content">
+            <p style="font-size:12px; font-weight:${i === arr.length - 1 ? '700' : '400'}; color:${i === arr.length - 1 ? 'var(--dark)' : 'var(--gray-5)'};">${ev}</p>
+          </div>
+        </div>`).join('');
+
+      // Ações
+      let acoes = `<a href="https://wa.me/5511999999999" target="_blank" class="btn btn-whatsapp btn-sm btn-full">💬 Falar com vendedor</a>`;
+      if (!isCompra && item.status === 'Aguardando') {
+        acoes = `<button class="btn btn-danger btn-sm btn-full" onclick="alert('Proposta cancelada.')">✕ Cancelar proposta</button>` + acoes;
+      }
+      if (isCompra) {
+        acoes += `<button class="btn btn-ghost btn-sm btn-full">📄 Baixar comprovante</button>`;
+      }
+      document.getElementById('painel-acoes').innerHTML = acoes;
+
+      document.getElementById('painel-detalhe').style.display = 'block';
+      document.getElementById('neg-wrap').className = 'neg-wrap';
+
+      renderLista(isCompra ? compras : negociacoes, isCompra);
+    }
+
+    function fecharPainel() {
+      itemAtivo = null;
+      document.getElementById('painel-detalhe').style.display = 'none';
+      document.getElementById('neg-wrap').className = 'neg-wrap sem-detalhe';
+    }
+
+    function limparFiltros() {
+      ['filtro-codigo', 'filtro-data', 'filtro-tipo', 'filtro-status'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) { el.tagName === 'SELECT' ? el.selectedIndex = 0 : el.value = ''; }
+      });
+    }
+
+    function filtrar() {
+      const codigo = document.getElementById('filtro-codigo').value.toLowerCase();
+      const lista = paginaAtual === 'neg' ? negociacoes : compras;
+      const filtrados = lista.filter(i =>
+        !codigo || i.codigo.toLowerCase().includes(codigo) || i.veiculo.toLowerCase().includes(codigo)
+      );
+      document.getElementById('total-info').textContent = filtrados.length + ' resultados';
+      renderLista(filtrados, paginaAtual === 'compras');
+    }
+
+    // Inicializar — detecta tab via URL
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('tab') === 'compras') {
+      setPagina('compras', document.querySelectorAll('.tab-pg')[1]);
+    } else {
+      fecharPainel();
+      renderLista(negociacoes, false);
+    }
+  </script>
+
+</body>
+</html>

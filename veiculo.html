@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Renault Logan Zen Flex — Marketplace de Veículos</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    .detalhe-wrap { display: grid; grid-template-columns: 1fr 340px; gap: 28px; padding: 28px 0 48px; }
+
+    /* Galeria */
+    .galeria { background: var(--white); border-radius: var(--radius-lg); overflow: hidden; border: 1px solid var(--gray-2); margin-bottom: 20px; }
+    .galeria-principal {
+      height: 380px; background: var(--gray-1);
+      display: flex; align-items: center; justify-content: center;
+      position: relative; overflow: hidden; font-size: 110px;
+    }
+    .galeria-principal img { width:100%; height:100%; object-fit:cover; }
+    .galeria-arrow {
+      position: absolute; top: 50%; transform: translateY(-50%);
+      background: rgba(255,255,255,0.85); border: none;
+      width: 38px; height: 38px; border-radius: 50%;
+      cursor: pointer; font-size: 14px; font-weight: 700;
+      transition: var(--transition); box-shadow: var(--shadow-sm);
+    }
+    .galeria-arrow:hover { background: var(--white); box-shadow: var(--shadow-md); }
+    .galeria-arrow.prev { left: 14px; }
+    .galeria-arrow.next { right: 14px; }
+    .galeria-counter {
+      position: absolute; bottom: 14px; right: 14px;
+      background: rgba(0,0,0,0.5); color: var(--white);
+      font-size: 11px; font-weight: 600; padding: 4px 10px;
+      border-radius: 20px; backdrop-filter: blur(4px);
+    }
+    .galeria-thumbs {
+      display: flex; gap: 8px; padding: 12px 16px;
+      background: #fafafa; border-top: 1px solid var(--gray-2);
+    }
+    .galeria-thumb {
+      width: 72px; height: 52px; border-radius: var(--radius-sm);
+      background: var(--gray-2); cursor: pointer;
+      border: 2px solid transparent; transition: var(--transition);
+      display: flex; align-items: center; justify-content: center; font-size: 22px;
+    }
+    .galeria-thumb.active { border-color: var(--gold); }
+
+    /* Abas */
+    .abas { display: flex; border-bottom: 1px solid var(--gray-2); }
+    .aba-btn {
+      flex: 1; padding: 14px; border: none; cursor: pointer;
+      background: #fafafa; color: var(--gray-5); font-weight: 500;
+      font-size: 12px; font-family: var(--font);
+      border-bottom: 2px solid transparent; transition: var(--transition);
+    }
+    .aba-btn.active {
+      background: var(--white); color: var(--gold);
+      font-weight: 700; border-bottom-color: var(--gold);
+    }
+    .aba-conteudo { display: none; padding: 24px; }
+    .aba-conteudo.ativa { display: block; }
+
+    /* Dados grid */
+    .dados-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .dado-item {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 9px 12px; background: var(--gray-1); border-radius: var(--radius-sm);
+    }
+    .dado-label { font-size: 11px; color: var(--gray-5); font-weight: 600; }
+    .dado-value { font-size: 11px; color: var(--dark); font-weight: 700; }
+
+    /* Opcionais */
+    .opcionais-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .opcional-item {
+      display: flex; align-items: center; gap: 8px;
+      padding: 8px 12px; background: var(--gray-1); border-radius: var(--radius-sm);
+    }
+    .opcional-check { color: var(--success); font-weight: 700; font-size: 14px; }
+
+    /* Sidebar */
+    .sidebar-card {
+      background: var(--white); border-radius: var(--radius-lg);
+      border: 1px solid var(--gray-2); margin-bottom: 14px; overflow: hidden;
+    }
+    .sidebar-card-body { padding: 20px; }
+    .preco-original { color: var(--gray-4); font-size: 11px; text-decoration: line-through; }
+    .preco-atual { color: var(--gold); font-size: 24px; font-weight: 800; letter-spacing: -0.5px; }
+    .preco-fipe { display: flex; justify-content: space-between; font-size: 11px; color: var(--gray-5); margin-top: 4px; }
+
+    /* Input proposta */
+    .proposta-input-wrap { position: relative; margin-bottom: 10px; }
+    .proposta-prefix {
+      position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+      color: #aaa; font-size: 13px; font-weight: 600;
+    }
+    #input-proposta {
+      width: 100%; padding: 12px 12px 12px 36px;
+      border: 1.5px solid rgba(201,168,76,0.3); border-radius: var(--radius-md);
+      background: rgba(255,255,255,0.05); color: var(--white);
+      font-size: 16px; font-weight: 700; outline: none;
+      font-family: var(--font); box-sizing: border-box;
+    }
+    #input-proposta:focus { border-color: var(--gold); }
+    #input-proposta::placeholder { color: #555; }
+
+    /* Info itens */
+    .info-item {
+      display: flex; align-items: center; gap: 12px;
+      padding: 12px 0; border-bottom: 1px solid var(--gray-1);
+    }
+    .info-item:last-child { border-bottom: none; }
+    .info-icon { font-size: 20px; }
+    .info-label { font-size: 10px; color: var(--gray-5); font-weight: 600; letter-spacing: 0.5px; }
+    .info-value { font-size: 13px; color: var(--dark); font-weight: 700; margin-top: 1px; }
+
+    /* Similares */
+    .similares-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 28px; }
+    .similar-card {
+      border-radius: var(--radius-md); overflow: hidden;
+      border: 1px solid var(--gray-2); cursor: pointer;
+      transition: var(--transition); text-decoration: none;
+    }
+    .similar-card:hover { border-color: var(--gold); transform: translateY(-2px); }
+    .similar-foto {
+      height: 100px; background: var(--gray-1);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 36px; position: relative;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ══ NAVBAR ══ -->
+  <nav class="navbar">
+    <div class="container">
+      <a href="home.html" class="navbar-logo">
+        <div class="navbar-logo-icon">AUTO</div>
+        <span class="navbar-logo-text">LOGO</span>
+      </a>
+      <div class="navbar-menu">
+        <a href="home.html">Início</a>
+        <a href="veiculos.html" class="active">Comprar</a>
+        <a href="negociacoes.html">Negociações</a>
+        <a href="compras.html">Compras Realizadas</a>
+        <a href="#">Parceiros</a>
+      </div>
+      <div class="navbar-actions">
+        <button class="icon-btn">🔍</button>
+        <button class="icon-btn">🔔</button>
+        <button class="icon-btn">♡</button>
+        <div class="navbar-user">
+          <div class="navbar-avatar">T</div>
+          <div>
+            <p class="navbar-user-name">Thalis</p>
+            <p class="navbar-user-empresa">TH Auto Repasse</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ══ BREADCRUMB ══ -->
+  <div class="breadcrumb">
+    <div class="container">
+      <ul class="breadcrumb-list">
+        <li><a href="home.html">Início</a></li>
+        <li class="sep">›</li>
+        <li><a href="veiculos.html">Comprar</a></li>
+        <li class="sep">›</li>
+        <li><a href="veiculos.html">Venda direta</a></li>
+        <li class="sep">›</li>
+        <li class="current">Logan Zen Flex 1.0</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ══ CONTEÚDO ══ -->
+  <div class="container">
+    <div class="detalhe-wrap">
+
+      <!-- COLUNA ESQUERDA -->
+      <div>
+
+        <!-- Galeria -->
+        <div class="galeria">
+          <div class="galeria-principal" id="foto-principal">
+            <span>🚗</span>
+            <div class="card-veiculo-badges" style="position:absolute; top:14px; left:14px;">
+              <span class="badge badge-gold">-27% FIPE</span>
+              <span class="badge badge-green">✓ EXTRATO</span>
+            </div>
+            <div style="position:absolute; top:14px; right:14px; display:flex; gap:8px;">
+              <button style="background:var(--white); border:none; border-radius:50%; width:36px; height:36px; display:flex; align-items:center; justify-content:center; cursor:pointer; box-shadow:var(--shadow-sm); font-size:16px;">↗️</button>
+              <button id="btn-fav" style="background:var(--white); border:none; border-radius:50%; width:36px; height:36px; display:flex; align-items:center; justify-content:center; cursor:pointer; box-shadow:var(--shadow-sm); font-size:16px;" onclick="toggleFav()">♡</button>
+            </div>
+            <button class="galeria-arrow prev" onclick="mudarFoto(-1)">◀</button>
+            <button class="galeria-arrow next" onclick="mudarFoto(1)">▶</button>
+            <div class="galeria-counter" id="foto-counter">1 / 5</div>
+          </div>
+          <div class="galeria-thumbs" id="thumbs"></div>
+        </div>
+
+        <!-- Título -->
+        <div class="sidebar-card" style="margin-bottom:20px;">
+          <div class="sidebar-card-body">
+            <div class="flex-between mb-16">
+              <div>
+                <p style="color:var(--gray-5); font-size:10px; font-weight:700; letter-spacing:1.5px; text-transform:uppercase; margin-bottom:4px;">
+                  LW Tecnologia · Cód. #DIR6147
+                </p>
+                <h1 style="font-size:22px; font-weight:800; letter-spacing:-0.5px; margin:0;">
+                  Renault Logan Zen Flex 1.0 12V 4p Mec.
+                </h1>
+              </div>
+              <div style="display:flex; gap:8px;">
+                <button style="background:var(--gray-1); border:none; border-radius:var(--radius-md); padding:8px 14px; cursor:pointer; font-size:16px;">↗️</button>
+                <button id="btn-fav2" style="background:var(--gray-1); border:1px solid var(--gray-2); border-radius:var(--radius-md); padding:8px 14px; cursor:pointer; font-size:16px;" onclick="toggleFav()">♡</button>
+              </div>
+            </div>
+            <div class="card-veiculo-tags">
+              <span class="tag">2023/2024</span>
+              <span class="tag">160.402 km</span>
+              <span class="tag">Manual</span>
+              <span class="tag">Flex</span>
+              <span class="tag">Branco</span>
+              <span class="tag">4 portas</span>
+              <span class="badge badge-green" style="font-size:10px; padding:4px 10px;">✓ Extrato Veicular</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Abas -->
+        <div class="sidebar-card" style="margin-bottom:20px;">
+          <div class="abas">
+            <button class="aba-btn active" onclick="setAba('dados', this)">Dados do Veículo</button>
+            <button class="aba-btn" onclick="setAba('opcionais', this)">Opcionais</button>
+            <button class="aba-btn" onclick="setAba('descricao', this)">Descrição</button>
+          </div>
+
+          <div class="aba-conteudo ativa" id="aba-dados">
+            <div class="dados-grid">
+              <div class="dado-item"><span class="dado-label">Marca</span><span class="dado-value">Renault</span></div>
+              <div class="dado-item"><span class="dado-label">Modelo</span><span class="dado-value">Logan Zen Flex</span></div>
+              <div class="dado-item"><span class="dado-label">Ano Fabricação</span><span class="dado-value">2023</span></div>
+              <div class="dado-item"><span class="dado-label">Ano Modelo</span><span class="dado-value">2024</span></div>
+              <div class="dado-item"><span class="dado-label">Quilometragem</span><span class="dado-value">160.402 km</span></div>
+              <div class="dado-item"><span class="dado-label">Câmbio</span><span class="dado-value">Manual</span></div>
+              <div class="dado-item"><span class="dado-label">Combustível</span><span class="dado-value">Flex</span></div>
+              <div class="dado-item"><span class="dado-label">Cor</span><span class="dado-value">Branco</span></div>
+              <div class="dado-item"><span class="dado-label">Motor</span><span class="dado-value">1.0 12V</span></div>
+              <div class="dado-item"><span class="dado-label">Portas</span><span class="dado-value">4 portas</span></div>
+              <div class="dado-item"><span class="dado-label">UF Emplacamento</span><span class="dado-value">PR</span></div>
+              <div class="dado-item"><span class="dado-label">Cidade</span><span class="dado-value">São Paulo - SP</span></div>
+            </div>
+          </div>
+
+          <div class="aba-conteudo" id="aba-opcionais">
+            <div class="opcionais-grid">
+              <div class="opcional-item"><span class="opcional-check">✓</span><span style="font-size:12px;">Ar-condicionado</span></div>
+              <div class="opcional-item"><span class="opcional-check">✓</span><span style="font-size:12px;">Direção elétrica</span></div>
+              <div class="opcional-item"><span class="opcional-check">✓</span><span style="font-size:12px;">Vidros elétricos</span></div>
+              <div class="opcional-item"><span class="opcional-check">✓</span><span style="font-size:12px;">Travas elétricas</span></div>
+              <div class="opcional-item"><span class="opcional-check">✓</span><span style="font-size:12px;">Airbag duplo</span></div>
+              <div class="opcional-item"><span class="opcional-check">✓</span><span style="font-size:12px;">ABS</span></div>
+              <div class="opcional-item"><span class="opcional-check">✓</span><span style="font-size:12px;">Sensor de estacionamento</span></div>
+              <div class="opcional-item"><span class="opcional-check">✓</span><span style="font-size:12px;">Central multimídia</span></div>
+            </div>
+          </div>
+
+          <div class="aba-conteudo" id="aba-descricao">
+            <p style="font-size:13px; color:var(--gray-5); line-height:1.8; font-weight:400;">
+              Veículo em ótimo estado de conservação, único dono, documentação em dia. Revisões feitas em concessionária autorizada. Sem batidas ou reformas. Pronto para transferência. Aceito financiamento e troca.
+            </p>
+          </div>
+        </div>
+
+        <!-- Similares -->
+        <div>
+          <h2 class="uppercase mb-16">Veículos Similares</h2>
+          <div class="similares-grid">
+            <a href="veiculo.html" class="similar-card">
+              <div class="similar-foto">
+                <span>🚗</span>
+                <span class="badge badge-gold" style="position:absolute; top:6px; left:6px;">-18%</span>
+              </div>
+              <div style="padding:10px 12px;">
+                <p style="color:var(--gray-4); font-size:8px; font-weight:700; letter-spacing:2px; margin:0 0 2px; text-transform:uppercase;">Renault</p>
+                <p style="font-size:12px; font-weight:700; color:var(--dark); margin:0 0 4px;">Logan Life 1.0</p>
+                <p style="font-size:10px; color:var(--gray-4); margin:0 0 6px;">2022/2023 · 72.000 km</p>
+                <p style="color:var(--gold); font-weight:800; font-size:14px; margin:0;">R$ 38.900</p>
+              </div>
+            </a>
+            <a href="veiculo.html" class="similar-card">
+              <div class="similar-foto">
+                <span>🚗</span>
+                <span class="badge badge-gold" style="position:absolute; top:6px; left:6px;">-22%</span>
+              </div>
+              <div style="padding:10px 12px;">
+                <p style="color:var(--gray-4); font-size:8px; font-weight:700; letter-spacing:2px; margin:0 0 2px; text-transform:uppercase;">Renault</p>
+                <p style="font-size:12px; font-weight:700; color:var(--dark); margin:0 0 4px;">Logan Zen 1.6</p>
+                <p style="font-size:10px; color:var(--gray-4); margin:0 0 6px;">2021/2022 · 95.000 km</p>
+                <p style="color:var(--gold); font-weight:800; font-size:14px; margin:0;">R$ 42.500</p>
+              </div>
+            </a>
+            <a href="veiculo.html" class="similar-card">
+              <div class="similar-foto">
+                <span>🚗</span>
+                <span class="badge badge-gold" style="position:absolute; top:6px; left:6px;">-14%</span>
+              </div>
+              <div style="padding:10px 12px;">
+                <p style="color:var(--gray-4); font-size:8px; font-weight:700; letter-spacing:2px; margin:0 0 2px; text-transform:uppercase;">Fiat</p>
+                <p style="font-size:12px; font-weight:700; color:var(--dark); margin:0 0 4px;">Siena El 1.0</p>
+                <p style="font-size:10px; color:var(--gray-4); margin:0 0 6px;">2022/2023 · 48.000 km</p>
+                <p style="color:var(--gold); font-weight:800; font-size:14px; margin:0;">R$ 41.900</p>
+              </div>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- COLUNA DIREITA (STICKY) -->
+      <div class="detalhe-sidebar">
+
+        <!-- Status -->
+        <div class="sidebar-card">
+          <div class="sidebar-card-body" style="text-align:center;">
+            <span class="status status-aceita" style="font-size:12px; padding:6px 20px; margin-bottom:10px; display:inline-flex;">
+              ✓ Aberto para propostas
+            </span>
+            <p style="color:var(--gray-5); font-size:11px; margin:8px 0 0;">
+              Encerra em <strong style="color:var(--dark);">30/06/2026 às 16:30</strong>
+            </p>
+          </div>
+        </div>
+
+        <!-- Preço -->
+        <div class="sidebar-card">
+          <div class="sidebar-card-body">
+            <div class="flex-between mb-4">
+              <span style="font-size:12px; color:var(--gray-5); font-weight:600;">Valor de venda</span>
+              <div style="text-align:right;">
+                <p class="preco-original">R$ 62.900</p>
+                <p class="preco-atual">R$ 45.900</p>
+              </div>
+            </div>
+            <div class="preco-fipe">
+              <span>Tabela FIPE</span>
+              <span style="font-weight:700;">R$ 62.900</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Proposta -->
+        <div class="sidebar-card" style="background:var(--dark); border-color:rgba(201,168,76,0.15);">
+          <div class="sidebar-card-body">
+            <p class="uppercase text-gold text-center mb-12">Enviar Proposta</p>
+            <div class="proposta-input-wrap">
+              <span class="proposta-prefix">R$</span>
+              <input type="text" id="input-proposta" placeholder="0,00" oninput="mascaraValor(this)" />
+            </div>
+            <button class="btn btn-primary btn-full" onclick="enviarProposta()">Enviar Proposta</button>
+            <p style="color:#555; font-size:10px; text-align:center; margin-top:10px; line-height:1.5;">
+              Enviaremos a proposta para aprovação do vendedor
+            </p>
+          </div>
+        </div>
+
+        <!-- Infos -->
+        <div class="sidebar-card">
+          <div class="sidebar-card-body">
+            <div class="info-item">
+              <span class="info-icon">🚗</span>
+              <div>
+                <p class="info-label">UF de emplacamento</p>
+                <p class="info-value">PR</p>
+              </div>
+            </div>
+            <div class="info-item">
+              <span class="info-icon">📍</span>
+              <div>
+                <p class="info-label">Localização</p>
+                <p class="info-value">São Paulo - SP</p>
+              </div>
+            </div>
+            <div class="info-item">
+              <span class="info-icon">🏢</span>
+              <div>
+                <p class="info-label">Vendedor</p>
+                <p class="info-value">LW Tecnologia</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- WhatsApp -->
+        <a href="https://wa.me/5511999999999" target="_blank" class="btn btn-whatsapp btn-full btn-lg">
+          💬 Falar no WhatsApp
+        </a>
+      </div>
+
+    </div>
+  </div>
+
+  <a href="https://wa.me/5500000000000" target="_blank" class="whatsapp-float">💬</a>
+
+  <script>
+    // Galeria
+    let fotoAtual = 0;
+    const totalFotos = 5;
+    const thumbsEl = document.getElementById('thumbs');
+
+    for (let i = 0; i < totalFotos; i++) {
+      const div = document.createElement('div');
+      div.className = 'galeria-thumb' + (i === 0 ? ' active' : '');
+      div.textContent = '🚗';
+      div.onclick = () => irFoto(i);
+      thumbsEl.appendChild(div);
+    }
+
+    function irFoto(idx) {
+      fotoAtual = idx;
+      document.querySelectorAll('.galeria-thumb').forEach((t, i) => {
+        t.classList.toggle('active', i === idx);
+      });
+      document.getElementById('foto-counter').textContent = (idx + 1) + ' / ' + totalFotos;
+    }
+
+    function mudarFoto(dir) {
+      irFoto((fotoAtual + dir + totalFotos) % totalFotos);
+    }
+
+    // Favoritar
+    let favAtivo = false;
+    function toggleFav() {
+      favAtivo = !favAtivo;
+      ['btn-fav', 'btn-fav2'].forEach(id => {
+        const btn = document.getElementById(id);
+        if (btn) {
+          btn.textContent = favAtivo ? '❤️' : '♡';
+          btn.style.background = favAtivo ? 'rgba(201,168,76,0.1)' : '';
+        }
+      });
+    }
+
+    // Abas
+    function setAba(id, btn) {
+      document.querySelectorAll('.aba-conteudo').forEach(a => a.classList.remove('ativa'));
+      document.querySelectorAll('.aba-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('aba-' + id).classList.add('ativa');
+      btn.classList.add('active');
+    }
+
+    // Máscara valor
+    function mascaraValor(input) {
+      let v = input.value.replace(/\D/g, '');
+      v = (parseInt(v) / 100).toFixed(2);
+      v = v.replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+      input.value = v === 'NaN' ? '' : v;
+    }
+
+    // Enviar proposta
+    function enviarProposta() {
+      const val = document.getElementById('input-proposta').value;
+      if (!val) { alert('Digite um valor para a proposta.'); return; }
+      alert('Proposta de R$ ' + val + ' enviada com sucesso! Aguarde a resposta do vendedor.');
+      window.location.href = 'negociacoes.html';
+    }
+  </script>
+
+</body>
+</html>
